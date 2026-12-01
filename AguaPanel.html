@@ -732,13 +732,15 @@ main,.screen,.form-card,.kpi-card{min-width:0}main img{max-width:100%}.aq-histor
 @media(min-width:768px){#aqHeader{height:60px;flex-wrap:nowrap} .aq-header-right{flex-wrap:nowrap} #aqHeader #aqTools{flex-wrap:nowrap} #aqHeader .aq-account-actions{flex-wrap:nowrap} .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.kpi-card.featured{grid-column:1/-1!important}.admin-section{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}.productos-layout{grid-template-columns:1fr!important}#lista-productos{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important}.fleet-wrapper,.delivery-list-wrapper{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important}}
 @media(min-width:768px) and (max-width:950px){#aqHeader .logo{font-size:14px;gap:5px}#aqHeader #aqTools button{padding:6px;font-size:11px}#aqHeader{padding:8px}#aqHeader .aq-header-right{gap:5px}}
 @media(max-width:767px){#aqHeader{position:relative;padding:10px 12px} .aq-header-right{flex:1 1 100%;justify-content:flex-start}#aqHeader #aqTools{justify-content:flex-start;flex:1 1 100%}#aqHeader .aq-account-actions{flex:1 1 auto}#aqHeader #aqTools button{min-height:40px}#aqBioHome{width:100%;justify-content:center}}
+</style><style id="aqSolicitudesLiveStyle">
+#aqSolBell,#aqSolSound{border:1px solid #ffffff40;background:#ffffff15;color:white;border-radius:9px;padding:7px 9px;cursor:pointer;font:inherit;font-size:12px;font-weight:800;white-space:nowrap}#aqSolBell.has-pending{background:#b91c1c} .aq-sol-badge{background:#dc2626;color:white;border-radius:99px;padding:2px 6px;font-size:10px;font-weight:900;margin-left:4px}#aqSolHome{grid-column:1/-1;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#aqSolToast{grid-column:1/-1;color:#92400e;font-size:12px;font-weight:800}#aqSolStatus{font-size:11px;color:#64748b} @media(max-width:1100px) and (min-width:768px){#aqHeader #aqSolBell,#aqHeader #aqSolSound{padding:5px;font-size:11px}#aqHeader .aq-header-right{gap:4px}}
 </style></head>
 <body>
 
 <header id="aqHeader">
     <div class="logo"><div class="logo-icon"><i class="fa-solid fa-droplet"></i></div>Aqua Vita</div>
     <div class="aq-header-right">
-        <div class="live-pill"><div class="pulse-dot"></div>En Vivo</div><div id="aqTools" hidden><span id="aqWho"></span><div class="aq-account-actions"><button id="aqManage" type="button">Administradores</button><button id="aqBioManage" type="button"><i class="fa-solid fa-fingerprint" aria-hidden="true"></i> Biometría / Huella</button><button id="aqOut" type="button">Salir</button></div></div>
+        <div class="live-pill"><div class="pulse-dot"></div>En Vivo</div><button id="aqSolBell" type="button" hidden title="Ver solicitudes pendientes"><i class="fa-solid fa-bell"></i> <span id="aqSolCount">—</span></button><button id="aqSolSound" type="button" hidden title="Activar o silenciar sonido"><i class="fa-solid fa-volume-xmark"></i></button><div id="aqTools" hidden><span id="aqWho"></span><div class="aq-account-actions"><button id="aqManage" type="button">Administradores</button><button id="aqBioManage" type="button"><i class="fa-solid fa-fingerprint" aria-hidden="true"></i> Biometría / Huella</button><button id="aqOut" type="button">Salir</button></div></div>
         <button class="tutorial-btn" onclick="iniciarTutorial(true)" title="Ver tutorial guiado">
             <i class="fa-solid fa-graduation-cap"></i>
         </button>
@@ -777,7 +779,7 @@ main,.screen,.form-card,.kpi-card{min-width:0}main img{max-width:100%}.aq-histor
 <main>
 
     <!-- INICIO -->
-    <div id="screen-inicio" class="screen active">
+    <div id="screen-inicio" class="screen active"><section id="aqSolHome" class="form-card" hidden><div><strong><i class="fa-solid fa-bell"></i> Solicitudes pendientes: <span id="aqSolHomeCount">—</span></strong><div id="aqSolStatus" role="status">Conectando...</div><div id="aqSolToast" role="status" aria-live="polite"></div></div><button class="btn-outline" type="button" id="aqSolOpen">Ver solicitudes</button></section>
         <section id="aqBioCard" class="form-card" hidden><div><strong><i class="fa-solid fa-fingerprint"></i> Seguridad biométrica</strong><p>Registra tu huella o Passkey para futuros ingresos.</p></div><button type="button" class="btn-outline" id="aqBioHome">Registrar huella / Passkey</button></section>
         <div class="week-card">
             <div class="week-card-top">
@@ -6321,27 +6323,7 @@ function estadoSolicitudPill(estado) {
     return `<span class="ops-pill ${map[estado] || 'cancelada'}">${esc(estado || '—')}</span>`;
 }
 
-async function cargarSolicitudesAdmin() {
-    const cont = document.getElementById('lista-solicitudes-admin');
-    if (!cont) return;
-    cont.innerHTML = '<div class="loading-text">Cargando solicitudes...</div>';
-
-    try {
-        const { data, error } = await supabaseClient
-            .from('v_solicitudes_producto')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .limit(200);
-        if (error) throw error;
-        solicitudesAdminData = { lista: data || [], instalado: true, error: '', tab: solicitudesAdminData.tab || 'pendientes' };
-    } catch (e) {
-        const msg = e?.message || String(e);
-        const noInstalado = /does not exist|no existe|42P01|Could not find the table|schema cache/i.test(msg);
-        solicitudesAdminData = { lista: [], instalado: !noInstalado, error: msg, tab: solicitudesAdminData.tab || 'pendientes' };
-        if (!noInstalado) console.error('Error al cargar solicitudes:', e);
-    }
-    renderSolicitudesAdmin();
-}
+async function cargarSolicitudesAdmin() { return aqSolRefresh(); }
 
 function cambiarTabSolicitudes(tab, el) {
     solicitudesAdminData.tab = tab;
@@ -6735,7 +6717,7 @@ async function aqOriginalInit(){
         if (!localStorage.getItem(TUTORIAL_STORAGE_KEY)) iniciarTutorial(false);
     }, 1500);
 }
-document.addEventListener('DOMContentLoaded',async()=>{aqSetup();try{aqBioSetup();}catch(e){aq('aqBioSupport').textContent='No se pudo iniciar el módulo biométrico: '+e.message;}let started=false;async function enter(){await aqStart();if(!started){started=true;if(aqProfile.rol==='propietario')await aqOriginalInit();else if(aqEnforced){const first=Object.keys(aqScreens).find(k=>aqCan(aqScreens[k]));if(first)await switchScreen(first,document.querySelector(`.nav-item[onclick*="'${first}'"]`));}}}aq('aqLogin').onsubmit=async e=>{e.preventDefault();try{let user=aq('aqUser').value.trim();const {error}=await supabaseClient.auth.signInWithPassword({email:user.includes('@')?user:aqNorm(user)+'@aquapanel.invalid',password:aq('aqPass').value});aq('aqPass').value='';if(error)throw error;await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}};try{const {data}=await supabaseClient.auth.getSession();if(data.session)await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}});
+document.addEventListener('DOMContentLoaded',async()=>{aqSetup();try{aqBioSetup();}catch(e){aq('aqBioSupport').textContent='No se pudo iniciar el módulo biométrico: '+e.message;}let started=false;async function enter(){await aqStart();aqSolStart();if(!started){started=true;if(aqProfile.rol==='propietario')await aqOriginalInit();else if(aqEnforced){const first=Object.keys(aqScreens).find(k=>aqCan(aqScreens[k]));if(first)await switchScreen(first,document.querySelector(`.nav-item[onclick*="'${first}'"]`));}}}aq('aqLogin').onsubmit=async e=>{e.preventDefault();try{let user=aq('aqUser').value.trim();const {error}=await supabaseClient.auth.signInWithPassword({email:user.includes('@')?user:aqNorm(user)+'@aquapanel.invalid',password:aq('aqPass').value});aq('aqPass').value='';if(error)throw error;await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}};try{const {data}=await supabaseClient.auth.getSession();if(data.session)await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}});
 
 </script>
 
@@ -6943,5 +6925,17 @@ function aqBioSetup(){
 @media(min-width:1200px){main{padding:30px clamp(32px,3.5vw,60px)!important;}#screen-reportes .admin-section{grid-template-columns:repeat(2,minmax(0,1fr))!important;} }
 @media(max-width:767px){#screen-reportes .aq-history-controls{display:flex;flex-direction:column;align-items:stretch;}#screen-reportes .aq-history-controls>*{width:100%;}#aqHistoryMetrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}
 </style>
+<script id="aqSolicitudesLive">
+let aqSolChannel=null, aqSolTimer=null, aqSolBusy=null, aqSolSeen=null, aqSolAudio=null, aqSolMuted=false, aqSolRealtime=false, aqSolQueued=false;
+function aqSolAllowed(){return !!aqProfile?.activo && aqCan('solicitudes.ver') && (aqProfile.rol==='propietario'||aqEnforced) && aq('aqGate').style.display==='none';}
+function aqSolStatus(t){aq('aqSolStatus').textContent=t;aq('aqSolBell').title=t;}
+function aqSolSoundUI(){const b=aq('aqSolSound');const ready=!aqSolMuted&&aqSolAudio?.state==='running';b.innerHTML=ready?'<i class="fa-solid fa-volume-high"></i>':'<i class="fa-solid fa-volume-xmark"></i>';b.title=ready?'Silenciar solicitudes':'Activar sonido de solicitudes';b.setAttribute('aria-label',b.title);}
+async function aqSolUnlock(){if(!aqSolAllowed()||aqSolMuted)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!aqSolAudio)aqSolAudio=new C();await aqSolAudio.resume();}catch(e){}aqSolSoundUI();}
+function aqSolChime(){if(aqSolMuted||aqSolAudio?.state!=='running')return;try{const t=aqSolAudio.currentTime;[660,880,1046].forEach((f,i)=>{const o=aqSolAudio.createOscillator(),g=aqSolAudio.createGain(),a=t+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.001,a);g.gain.exponentialRampToValueAtTime(.16,a+.025);g.gain.exponentialRampToValueAtTime(.001,a+.24);o.connect(g);g.connect(aqSolAudio.destination);o.start(a);o.stop(a+.25);});}catch(e){}}
+function aqSolOpen(){if(!aqSolAllowed())return;solicitudesAdminData.tab='pendientes';cambiarTabSolicitudes('pendientes',document.querySelector('#solicitudes-tabs [data-tab="pendientes"]'));switchScreen('solicitudes',document.querySelector('.nav-item[onclick*="\'solicitudes\'"]'));}
+function aqSolRefresh(){if(!aqSolAllowed())return Promise.resolve();if(aqSolBusy)return aqSolBusy;aqSolBusy=(async()=>{try{const {data,error}=await supabaseClient.from('v_solicitudes_producto').select('*').in('estado',['Pendiente','Aprobada']).order('created_at',{ascending:false}).order('id').limit(1000);if(error)throw error;const recent=await supabaseClient.from('v_solicitudes_producto').select('*').order('created_at',{ascending:false}).limit(200);if(recent.error)throw recent.error;if(!aqSolAllowed())return;const rows=[...new Map([...data,...recent.data].map(r=>[r.id,r])).values()].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));const pending=rows.filter(r=>r.estado==='Pendiente');const ids=new Set(pending.map(r=>r.id));const fresh=aqSolSeen===null?[]:pending.filter(r=>!aqSolSeen.has(r.id));aqSolSeen=ids;const changed=JSON.stringify(rows)!==JSON.stringify(solicitudesAdminData.lista)||!!solicitudesAdminData.error;solicitudesAdminData={...solicitudesAdminData,lista:rows,instalado:true,error:''};aq('aqSolCount').textContent=pending.length;aq('aqSolHomeCount').textContent=pending.length;aq('aqSolBell').classList.toggle('has-pending',pending.length>0);document.querySelectorAll('.aq-sol-badge').forEach(b=>{b.textContent=pending.length;b.hidden=!pending.length;});if(changed||!aq('lista-solicitudes-admin').dataset.liveLoaded){renderSolicitudesAdmin();aq('lista-solicitudes-admin').dataset.liveLoaded='1';}aqSolStatus((aqSolRealtime?'Conectado · ':'Consulta automática · ')+new Date().toLocaleTimeString('es-BO'));if(fresh.length){aq('aqSolToast').textContent=fresh.length+' nueva(s) solicitud(es) · '+(fresh[0].chofer_nombre||fresh[0].solicitado_por||'Chofer');aqSolChime();}else if(!pending.length)aq('aqSolToast').textContent='';}catch(e){aqSolStatus('No se pudo actualizar · reintentando');if(!aq('lista-solicitudes-admin').dataset.liveLoaded)aq('lista-solicitudes-admin').textContent='No se pudieron consultar las solicitudes. Reintentando...';console.warn('Solicitudes:',e.message);}finally{aqSolBusy=null;if(aqSolQueued){aqSolQueued=false;setTimeout(aqSolRefresh,150);}}})();return aqSolBusy;}
+function aqSolEvent(){if(aqSolBusy)aqSolQueued=true;else aqSolRefresh();}
+function aqSolStart(){if(!aqSolAllowed()||aqSolTimer)return;aq('aqSolBell').hidden=false;aq('aqSolSound').hidden=false;aq('aqSolHome').hidden=false;document.querySelectorAll('.nav-item').forEach(n=>{if((n.getAttribute('onclick')||'').includes("'solicitudes'")){const b=document.createElement('small');b.className='aq-sol-badge';b.hidden=true;n.append(b);}});aq('aqSolBell').onclick=aqSolOpen;aq('aqSolOpen').onclick=aqSolOpen;aq('aqSolSound').onclick=async()=>{if(aqSolAudio?.state==='running'&&!aqSolMuted){aqSolMuted=true;}else{aqSolMuted=false;await aqSolUnlock();aqSolChime();}aqSolSoundUI();};document.addEventListener('pointerdown',e=>{if(e.target.closest('#aqSolSound'))return;aqSolUnlock();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)aqSolEvent();});window.addEventListener('online',aqSolEvent);aqSolTimer=setInterval(aqSolEvent,5000);aqSolRefresh();try{aqSolChannel=supabaseClient.channel('aq-solicitudes-live').on('postgres_changes',{event:'*',schema:'public',table:'solicitudes_producto'},aqSolEvent).on('postgres_changes',{event:'*',schema:'public',table:'solicitud_producto_items'},aqSolEvent).subscribe(status=>{aqSolRealtime=status==='SUBSCRIBED';aqSolEvent();});}catch(e){}supabaseClient.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){clearInterval(aqSolTimer);aqSolTimer=null;aqProfile=null;aqSolSeen=null;['aqSolBell','aqSolSound','aqSolHome'].forEach(id=>aq(id).hidden=true);if(aqSolChannel)setTimeout(()=>supabaseClient.removeChannel(aqSolChannel),0);}});}
+</script>
 </body>
 </html>
