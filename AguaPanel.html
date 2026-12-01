@@ -6745,24 +6745,203 @@ document.addEventListener('DOMContentLoaded',async()=>{aqSetup();try{aqBioSetup(
 <script>
 (()=>{let report=null,busy=false;const el=id=>document.getElementById(id);const localDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/La_Paz',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(d)).filter(p=>p.type!=='literal').reduce((o,p)=>(o[p.type]=p.value,o),{});const day=d=>{const p=localDay(d);return `${p.year}-${p.month}-${p.day}`};const money=n=>Number(n).toFixed(2);function bounds(){const d=el('aqDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d))throw Error('Fecha inválida');const mode=el('aqPeriod').value;const start=mode==='year'?d.slice(0,4)+'-01-01':mode==='month'?d.slice(0,7)+'-01':d;const a=new Date(start+'T04:00:00Z'),b=new Date(a);if(mode==='year')b.setUTCFullYear(b.getUTCFullYear()+1);else if(mode==='month')b.setUTCMonth(b.getUTCMonth()+1);else b.setUTCDate(b.getUTCDate()+1);return [a.toISOString(),b.toISOString(),start,mode]};function clear(){report=null;el('aqHistoryPDF').disabled=true;el('aqHistoryExcel').disabled=true;el('aqReportRows').replaceChildren();el('aqHistoryMetrics').replaceChildren()};async function load(){if(busy)return;clear();busy=true;el('aqLoadHistory').disabled=true;try{if(!aqProfile||!aqCan('ventas.ver')||!aqCan('dashboard.estadisticas')||(aqProfile.rol!=='propietario'&&!aqEnforced))throw Error('Sin autorización para reportes históricos');const [a,b,start,mode]=bounds();el('aqHistoryStatus').textContent='Consultando registros…';let rows=[];for(let offset=0;;offset+=500){const {data,error}=await supabaseClient.from('entregas').select('id,created_at,estado,total,metodo_pago,entregas_detalles(cantidad,comision_unitaria)').gte('created_at',a).lt('created_at',b).order('created_at').order('id').range(offset,offset+499);if(error)throw error;rows.push(...data);if(data.length<500)break;}const groups=new Map();for(const e of rows){if(e.estado!=='Entregado')continue;const k=day(e.created_at);const g=groups.get(k)||[k,0,0,0,0,0];g[1]++;g[2]+=Number(e.total||0);if(['Efectivo','QR','Transferencia'].includes(e.metodo_pago))g[3]+=Number(e.total||0);if(e.metodo_pago==='Crédito')g[4]+=Number(e.total||0);for(const d of e.entregas_detalles||[])g[5]+=Number(d.cantidad||0)*Number(d.comision_unitaria||0);groups.set(k,g)}const result=[...groups.values()];const totals=[0,0,0,0,0];for(const r of result)for(let i=0;i<5;i++)totals[i]+=r[i+1];for(const r of result){const tr=el('aqReportRows').insertRow();r.forEach((v,i)=>tr.insertCell().textContent=i<2?v:money(v))}['Entregas','Ventas Bs','Cobro directo Bs','Crédito Bs','Comisión Bs'].forEach((label,i)=>{const box=document.createElement('div'),t=document.createElement('strong');box.textContent=label;t.textContent=i===0?totals[i]:money(totals[i]);box.append(t);el('aqHistoryMetrics').append(box)});report={result,start,mode};el('aqHistoryStatus').textContent=`${start} · ${mode==='day'?'Día':mode==='month'?'Mes':'Año'} · ${rows.length} registros consultados. Cobro directo no incluye abonos posteriores. Comisión según detalle registrado.`;el('aqHistoryPDF').disabled=false;el('aqHistoryExcel').disabled=false;}catch(e){clear();el('aqHistoryStatus').textContent=e.message}finally{busy=false;el('aqLoadHistory').disabled=false}}const headers=['Fecha Bolivia','Entregas','Ventas Bs','Cobro directo Bs','Crédito Bs','Comisión Bs'];el('aqDate').value=day(Date.now());el('aqLoadHistory').onclick=load;for(const id of ['aqDate','aqPeriod'])el(id).onchange=()=>{clear();el('aqHistoryStatus').textContent='Consulta el nuevo período.'};el('aqHistoryPDF').onclick=()=>{if(!report)return;const doc=new jsPDF();doc.text('AquaPanel - Reporte histórico '+report.start,14,18);doc.autoTable({startY:25,head:[headers],body:report.result.map(r=>r.map((v,i)=>i<2?v:money(v)))});doc.save('AquaPanel_'+report.mode+'_'+report.start+'.pdf')};el('aqHistoryExcel').onclick=()=>{if(!report)return;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([headers,...report.result]),'Histórico');XLSX.writeFile(wb,'AquaPanel_'+report.mode+'_'+report.start+'.xlsx')};})();
 </script>
-<dialog id="aqBioDialog" class="aq-extra" style="width:min(92vw,460px);max-height:85vh;overflow:auto;padding:20px;border:1px solid #cbd5e1;border-radius:16px"><h2>Acceso biométrico</h2><p>Usa la huella, rostro o PIN de tu dispositivo. Confirma tu contraseña para registrar o revocar una Passkey.</p><label>Contraseña <input id="aqBioPassword" type="password" autocomplete="current-password" style="width:100%"></label><button type="button" id="aqBioRegister">Registrar huella en este dispositivo</button><div id="aqBioDevices"></div><p id="aqBioStatus" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="aqBioDialog" class="aq-extra" style="width:min(92vw,460px);max-height:85vh;overflow:auto;padding:20px;border:1px solid #cbd5e1;border-radius:16px"><h2>Acceso biométrico</h2><p>Usa la huella, rostro o PIN de tu dispositivo. Confirma tu contraseña para registrar o revocar una Passkey.</p><div id="aqBioDiag" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:12px;line-height:1.55;margin:10px 0"></div><label>Contraseña <input id="aqBioPassword" type="password" autocomplete="current-password" style="width:100%"></label><button type="button" id="aqBioRegister">Registrar huella en este dispositivo</button> <button type="button" id="aqBioDiagnose">Diagnosticar</button><div id="aqBioDevices"></div><p id="aqBioStatus" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
 <script>
 function aqBioSetup(){
- const origin='https://apppasteleriavzla.github.io';
- const supported=window.isSecureContext&&location.origin===origin&&!!window.PublicKeyCredential;
+ // ===== CONFIGURACIÓN DE ORÍGENES =====
+ // Edita esta lista si publicas AquaPanel en otro dominio.
+ // Debe coincidir con la lista de orígenes permitidos de la Edge Function aquapanel-biometria.
+ const ALLOWED_ORIGINS=Array.isArray(window.AQ_BIO_ORIGINS)&&window.AQ_BIO_ORIGINS.length?window.AQ_BIO_ORIGINS:['https://apppasteleriavzla.github.io'];
  const login=aq('aqBioLogin'),manage=aq('aqBioManage'),dialog=aq('aqBioDialog'),status=aq('aqBioStatus'),password=aq('aqBioPassword');
  aq('aqBioHome').onclick=()=>manage.click();
+
+ const isFile=location.protocol==='file:';
+ const isLocal=['localhost','127.0.0.1'].includes(location.hostname);
+ const secure=window.isSecureContext&&(location.protocol==='https:'||(location.protocol==='http:'&&isLocal));
+ const webauthn=!!window.PublicKeyCredential;
+ const originAllowed=ALLOWED_ORIGINS.includes(location.origin);
+ const supported=!isFile&&secure&&webauthn;
+
  let busy=false,lib;
- async function library(){return lib||(lib=await import('https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13.1.0/+esm'));}
- async function call(body,privateCall=false){const headers={'Content-Type':'application/json','apikey':supabaseKey};if(privateCall){const {data,error}=await supabaseClient.auth.getSession();if(error||!data.session)throw Error('Inicia sesión nuevamente');headers.Authorization='Bearer '+data.session.access_token;}else{headers.Authorization='Bearer '+supabaseKey;}const r=await fetch(supabaseUrl+'/functions/v1/aquapanel-biometria',{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||d.message||'Servicio biométrico no disponible');return d;}
- async function run(fn,out){if(busy)return;busy=true;login.disabled=true;manage.disabled=true;aq('aqBioRegister').disabled=true;out.textContent='Procesando…';try{await fn();}catch(e){out.textContent=e.name==='NotAllowedError'?'Operación cancelada o vencida.':e.message;}finally{busy=false;login.disabled=!supported;manage.disabled=false;aq('aqBioRegister').disabled=false;password.value='';}}
- async function list(){const d=await call({accion:'listar_dispositivos'},true);const root=aq('aqBioDevices');root.replaceChildren();for(const item of d.dispositivos||[]){const row=document.createElement('p'),name=document.createElement('span'),b=document.createElement('button');name.textContent=item.dispositivo+' ';b.type='button';b.textContent='Revocar';b.onclick=()=>run(async()=>{if(!password.value)throw Error('Confirma tu contraseña');if(!confirm('¿Revocar esta credencial?'))return;await call({accion:'eliminar_dispositivo',id:item.id,password:password.value},true);await list();status.textContent='Credencial revocada.';},status);row.append(name,b);root.append(row);}}
- login.disabled=false;manage.disabled=false;const supportMessage='La huella requiere abrir AquaPanel en https://apppasteleriavzla.github.io y un navegador compatible con WebAuthn.';aq('aqBioSupport').textContent=supported?'Acceso biométrico disponible en este navegador.':supportMessage;if(!supported){login.onclick=()=>{aq('aqError').textContent=supportMessage;};manage.onclick=()=>{dialog.showModal();status.textContent=supportMessage;aq('aqBioRegister').disabled=true;};return;}
- login.onclick=()=>run(async()=>{const w=await library();const d=await call({accion:'iniciar_acceso'});const credential=await w.startAuthentication({optionsJSON:d.options});const r=await call({accion:'verificar_acceso',desafio_id:d.desafio_id,credential});if(!r.sesion_emitida||!r.session?.access_token||!r.session?.refresh_token)throw Error('El servidor no emitió una sesión');const {error}=await supabaseClient.auth.setSession({access_token:r.session.access_token,refresh_token:r.session.refresh_token});if(error)throw error;location.reload();},aq('aqError'));
- manage.onclick=()=>{dialog.showModal();run(async()=>{await list();status.textContent='Dispositivos registrados.';},status);};
- aq('aqBioRegister').onclick=()=>run(async()=>{if(!password.value)throw Error('Confirma tu contraseña');const w=await library();const d=await call({accion:'iniciar_registro',password:password.value},true);password.value='';const credential=await w.startRegistration({optionsJSON:d.options});await call({accion:'verificar_registro',desafio_id:d.desafio_id,credential,dispositivo:'Passkey personal'},true);await list();status.textContent='Credencial registrada.';},status);
+ async function library(){
+  if(lib)return lib;
+  try{lib=await import('https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13.1.0/+esm');}
+  catch(e){throw Error('No se pudo cargar la librería WebAuthn. Revisa tu conexión a internet o el bloqueador de anuncios.');}
+  return lib;
+ }
+
+ async function call(body,privateCall=false){
+  const headers={'Content-Type':'application/json','apikey':supabaseKey};
+  if(privateCall){
+   const {data,error}=await supabaseClient.auth.getSession();
+   if(error||!data.session)throw Error('Inicia sesión nuevamente con tu contraseña.');
+   headers.Authorization='Bearer '+data.session.access_token;
+  }else{
+   headers.Authorization='Bearer '+supabaseKey;
+  }
+  let r;
+  try{
+   r=await fetch(supabaseUrl+'/functions/v1/aquapanel-biometria',{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});
+  }catch(e){
+   throw Error('El servidor bloqueó la petición. Probablemente este origen no está autorizado (CORS).');
+  }
+  const text=await r.text();
+  let d;
+  try{d=JSON.parse(text);}
+  catch(_){throw Error('El servidor biométrico respondió con formato inesperado (HTTP '+r.status+'). Verifica que la función aquapanel-biometria esté desplegada.');}
+  if(!r.ok||!d.success){
+   const msg=d.error||d.message||'Servidor biométrico no disponible (HTTP '+r.status+').';
+   if(/origen/i.test(msg))throw Error(msg+'. Abre el panel desde '+ALLOWED_ORIGINS.join(' o ')+' o agrega este dominio a la lista de orígenes permitidos de la Edge Function.');
+   throw Error(msg);
+  }
+  return d;
+ }
+
+ async function run(fn,out){
+  if(busy)return;
+  busy=true;
+  login.disabled=true;manage.disabled=true;aq('aqBioRegister').disabled=true;
+  out.textContent='Procesando…';
+  try{await fn();}
+  catch(e){
+   let msg=e&&e.message?e.message:String(e);
+   if(e&&e.name==='NotAllowedError')msg='Operación cancelada o vencida. Vuelve a intentarlo.';
+   else if(e&&e.name==='SecurityError')msg='El dominio no coincide con el configurado en el servidor (RP ID). Verifica el origen autorizado.';
+   else if(e&&e.name==='NotSupportedError')msg='Este dispositivo o navegador no tiene un autenticador compatible (huella, rostro o PIN).';
+   else if(e&&e.name==='InvalidStateError')msg='Esta credencial ya está registrada en este dispositivo. Puedes revocarla y registrarla de nuevo.';
+   out.textContent=msg;
+  }finally{
+   busy=false;
+   login.disabled=!supported;
+   manage.disabled=false;
+   aq('aqBioRegister').disabled=!supported;
+   password.value='';
+  }
+ }
+
+ async function list(){
+  const d=await call({accion:'listar_dispositivos'},true);
+  const root=aq('aqBioDevices');root.replaceChildren();
+  for(const item of d.dispositivos||[]){
+   const row=document.createElement('p'),name=document.createElement('span'),b=document.createElement('button');
+   name.textContent=item.dispositivo+' ';
+   b.type='button';b.textContent='Revocar';
+   b.onclick=()=>run(async()=>{
+    if(!password.value)throw Error('Confirma tu contraseña');
+    if(!confirm('¿Revocar esta credencial?'))return;
+    await call({accion:'eliminar_dispositivo',id:item.id,password:password.value},true);
+    await list();
+    status.textContent='Credencial revocada.';
+   },status);
+   row.append(name,b);root.append(row);
+  }
+  if(!(d.dispositivos||[]).length)root.textContent='No hay credenciales registradas en esta cuenta.';
+ }
+
+ async function diagnose(){
+  const root=aq('aqBioDiag');
+  if(!root)return;
+  root.replaceChildren();
+  const add=(k,v)=>{const p=document.createElement('div'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v));root.append(p);};
+  add('Origen actual',location.origin||'(vacío)');
+  add('Protocolo',location.protocol);
+  add('Contexto seguro',window.isSecureContext?'sí':'no');
+  add('WebAuthn',window.PublicKeyCredential?'disponible':'no disponible');
+  let uv='no se pudo consultar';
+  try{uv=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()?'sí (huella/rostro/PIN)':'no';}catch(_){}
+  add('Autenticador del dispositivo',uv);
+  add('Origen permitido por el panel',originAllowed?'sí':'no');
+  let server='sin probar';
+  try{
+   const r=await fetch(supabaseUrl+'/functions/v1/aquapanel-biometria',{method:'POST',headers:{'Content-Type':'application/json','apikey':supabaseKey,'Authorization':'Bearer '+supabaseKey},body:JSON.stringify({accion:'listar_dispositivos'}),cache:'no-store'});
+   const t=await r.text();
+   server='HTTP '+r.status+(t?' · '+t.slice(0,160):'');
+  }catch(e){server='error de red/CORS: el servidor no acepta este origen.';}
+  add('Servidor biométrico',server);
+  add('Qué hacer','Si el servidor responde "Origen no autorizado", agrega este origen a la lista de la Edge Function aquapanel-biometria y vuelve a desplegarla.');
+ }
+
+ if(aq('aqBioDiagnose'))aq('aqBioDiagnose').onclick=()=>diagnose();
+
+ login.disabled=false;manage.disabled=false;
+ let supportMessage;
+ if(isFile)supportMessage='El archivo se está abriendo localmente. La huella solo funciona desde una URL https:// publicada.';
+ else if(!secure)supportMessage='La huella requiere una conexión https:// (o localhost durante las pruebas).';
+ else if(!webauthn)supportMessage='Este navegador no soporta WebAuthn. Usa Chrome, Edge, Safari o Firefox actualizado, fuera del navegador integrado de WhatsApp o Instagram.';
+ else supportMessage='Este origen no está autorizado por el panel. Usa '+ALLOWED_ORIGINS.join(' o ')+'.';
+ aq('aqBioSupport').textContent=supported
+  ?(originAllowed?'Acceso biométrico disponible en este navegador.':'Navegador compatible. El servidor debe autorizar el origen '+location.origin+'.')
+  :supportMessage;
+
+ if(!supported){
+  login.onclick=()=>{aq('aqError').textContent=supportMessage;};
+  manage.onclick=()=>{dialog.showModal();status.textContent=supportMessage;aq('aqBioRegister').disabled=true;diagnose();};
+  return;
+ }
+
+ login.onclick=()=>run(async()=>{
+  const w=await library();
+  const d=await call({accion:'iniciar_acceso'});
+  const credential=await w.startAuthentication({optionsJSON:d.options});
+  const r=await call({accion:'verificar_acceso',desafio_id:d.desafio_id,credential});
+  if(!r.sesion_emitida||!r.session?.access_token||!r.session?.refresh_token)throw Error('El servidor no emitió una sesión');
+  const {error}=await supabaseClient.auth.setSession({access_token:r.session.access_token,refresh_token:r.session.refresh_token});
+  if(error)throw error;
+  location.reload();
+ },aq('aqError'));
+
+ manage.onclick=()=>{dialog.showModal();diagnose();run(async()=>{await list();status.textContent='Dispositivos registrados.';},status);};
+
+ aq('aqBioRegister').onclick=()=>run(async()=>{
+  if(!password.value)throw Error('Confirma tu contraseña');
+  const w=await library();
+  const d=await call({accion:'iniciar_registro',password:password.value},true);
+  password.value='';
+  const credential=await w.startRegistration({optionsJSON:d.options});
+  await call({accion:'verificar_registro',desafio_id:d.desafio_id,credential,dispositivo:'Passkey personal'},true);
+  await list();
+  status.textContent='Credencial registrada.';
+ },status);
+
  dialog.addEventListener('close',()=>{password.value='';});
 }
 </script>
+
+<style id="AquaPanel-PC-Polish">
+/* Refinamiento de escritorio: proporciones, espacios y legibilidad */
+@media(min-width:768px){
+  main{max-width:1600px!important;margin-left:240px!important;padding:28px clamp(24px,3vw,48px)!important;}
+  .sidebar.collapsed~main{margin-left:60px!important;}
+  .screen.active{min-width:0;}
+  .section-header{margin:0 0 20px;align-items:center;}
+  .section-title{font-size:1.25rem;}
+  .section-badge{font-size:.78rem;}
+  .form-card,.chart-card,.week-card,.gastos-admin-hero{padding:clamp(18px,1.6vw,26px);}
+  .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important;gap:18px!important;}
+  .kpi-card.featured{grid-column:1/-1!important;}
+  .kpi-title,.chart-stat-label{font-size:.78rem;}
+  .kpi-value{font-size:1.8rem;}
+  .chart-container{height:280px;}
+  .admin-section{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))!important;gap:20px!important;}
+  .table-container{border-radius:12px;}
+  .data-table{font-size:.88rem;}
+  .data-table th,.data-table td{padding:12px 14px;}
+  #screen-reportes.active{display:block!important;}
+  #screen-reportes .aq-history{width:100%;margin-bottom:24px;}
+  #screen-reportes .aq-history-controls{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(220px,1.2fr) auto auto auto;align-items:end;gap:14px;}
+  #screen-reportes .aq-history-controls label{min-width:0;}
+  #screen-reportes .aq-history-controls button{min-height:42px;white-space:nowrap;}
+  #aqHistoryMetrics{grid-template-columns:repeat(5,minmax(150px,1fr))!important;}
+  #aqHistoryMetrics div{padding:16px;border:1px solid var(--border);background:var(--surface-subtle);} 
+  #aqHistoryMetrics strong{font-size:1.25rem;}
+  #aqHistorical .table-container{max-height:560px;overflow:auto;}
+  #aqHistorical .data-table thead{position:sticky;top:0;z-index:2;}
+  #screen-inicio.active{align-content:start;}
+  #screen-entregas.active .delivery-list-wrapper,#screen-rutas.active .delivery-list-wrapper{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))!important;}
+  #screen-flota.active .fleet-wrapper{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))!important;}
+}
+@media(min-width:1200px){main{padding:30px clamp(32px,3.5vw,60px)!important;}#screen-reportes .admin-section{grid-template-columns:repeat(2,minmax(0,1fr))!important;} }
+@media(max-width:767px){#screen-reportes .aq-history-controls{display:flex;flex-direction:column;align-items:stretch;}#screen-reportes .aq-history-controls>*{width:100%;}#aqHistoryMetrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}
+</style>
 </body>
 </html>
