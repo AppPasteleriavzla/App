@@ -2056,7 +2056,7 @@ async function procesarLogin(codigo, esAutomatico = false) {
         const {data: perfil,error: perfilError}=await supabaseClient.rpc('rpc_aquapanel_mi_chofer');
         if(perfilError||!perfil?.success) throw Error('Cuenta de chofer no autorizada');
         const {data: enforced,error: flagError}=await supabaseClient.rpc('fn_aquapanel_seguridad_activa');
-        if(flagError||enforced!==true) throw Error('Acceso operativo pendiente de activación segura');
+        if(flagError||enforced!==true) throw Error('El propietario debe completar la activación segura del servidor antes de operar');
         const data={chofer:perfil};
         datosChoferLogueado = data.chofer;
         localStorage.removeItem('chofer_codigo');
@@ -5446,5 +5446,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
+<script>setInterval(()=>{if(typeof datosChoferLogueado!=='undefined'&&datosChoferLogueado&&!document.hidden&&document.getElementById('screen-ruta')?.classList.contains('active'))cargarSolicitudesChofer();},10000);</script>
 </body>
 </html>
