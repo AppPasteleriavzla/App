@@ -1799,7 +1799,7 @@
 const { createClient } = supabase;
 const supabaseUrl = 'https://wzixsohxprcobfsmiksf.supabase.co';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6aXhzb2h4cHJjb2Jmc21pa3NmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0Njg1MjUsImV4cCI6MjA5NzA0NDUyNX0.xBVJVEKVBoKjVzOt9TtrDtD1XkAMriq-de4yZdV9nHE';
-const supabaseClient = createClient(supabaseUrl, supabaseKey);
+const supabaseClient = createClient(supabaseUrl, supabaseKey, {auth:{storageKey:'aquapanel-v4-chofer'}});
 
 // ============================================
 // STATE
@@ -2026,33 +2026,17 @@ function switchScreen(name, navEl) {
 // LOGIN
 // ============================================
 async function inicializarSesion() {
-    const codigoGuardado = localStorage.getItem('chofer_codigo');
-    if (codigoGuardado) await procesarLogin(codigoGuardado, true);
-    else {
-        document.getElementById('login-overlay').style.display = 'flex';
-        document.getElementById('driver-status-label').innerHTML = `<i class="fa-solid fa-user-xmark"></i> Sin Sesión`;
-    }
-}
-
-async function resolverCodigoChofer(codigo) {
-    try {
-        const { data } = await supabaseClient.from('choferes').select('codigo, activo');
-        const objetivo = normalizar(codigo).replace(/\s+/g, '');
-        const match = (data || []).find(c =>
-            c.activo !== false && normalizar(c.codigo).replace(/\s+/g, '') === objetivo
-        );
-        return match?.codigo || null;
-    } catch (err) {
-        console.error('No se pudo resolver el código de chofer:', err);
-        return null;
-    }
+    localStorage.removeItem('chofer_codigo');
+    const {data}=await supabaseClient.auth.getSession();
+    if(data.session) await procesarLogin('',true);
+    else document.getElementById('login-overlay').style.display='flex';
 }
 
 async function procesarLogin(codigo, esAutomatico = false) {
     const btnSubmit = document.getElementById('btn-login-submit');
     const debugErrorLogin = document.getElementById('debug-error-login');
     debugErrorLogin.style.display = 'none';
-    if (!codigo) {
+    if (!codigo && !esAutomatico) {
         if (!esAutomatico) toast('Ingresa tu código de chofer.', 'warning');
         return;
     }
@@ -2060,30 +2044,22 @@ async function procesarLogin(codigo, esAutomatico = false) {
     if (!esAutomatico) btnSubmit.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Verificando...';
 
     try {
-        let { data, error } = await supabaseClient.rpc('rpc_login_chofer', { p_codigo: codigo.toUpperCase() });
-        if (error) throw error;
-
-        if (!data.success) {
-            const codigoExacto = await resolverCodigoChofer(codigo);
-            if (codigoExacto && codigoExacto.toUpperCase() !== codigo.toUpperCase()) {
-                const reintento = await supabaseClient.rpc('rpc_login_chofer', { p_codigo: codigoExacto });
-                if (!reintento.error && reintento.data?.success) data = reintento.data;
-            }
+        if (!esAutomatico) {
+            const {data: result,error}=await supabaseClient.functions.invoke('aquapanel-chofer-auth',{body:{action:'login',codigo}});
+            if(error) throw error;
+            if(!result?.success) throw Error(result?.mensaje||result?.error||'Código incorrecto');
+            const session=result.session||result.data?.session||result;
+            if(!session.access_token||!session.refresh_token) throw Error('Respuesta de autenticación incompleta');
+            const {error: sessionError}=await supabaseClient.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
+            if(sessionError) throw sessionError;
         }
-
-        if (!data.success) {
-            if (esAutomatico) {
-                localStorage.removeItem('chofer_codigo');
-                document.getElementById('login-overlay').style.display = 'flex';
-                document.getElementById('driver-status-label').innerHTML = `<i class="fa-solid fa-user-xmark"></i> Sin Sesión`;
-            } else {
-                toast(data.error || 'Código incorrecto', 'error');
-            }
-            return;
-        }
-
+        const {data: perfil,error: perfilError}=await supabaseClient.rpc('rpc_aquapanel_mi_chofer');
+        if(perfilError||!perfil?.success) throw Error('Cuenta de chofer no autorizada');
+        const {data: enforced,error: flagError}=await supabaseClient.rpc('fn_aquapanel_seguridad_activa');
+        if(flagError||enforced!==true) throw Error('Acceso operativo pendiente de activación segura');
+        const data={chofer:perfil};
         datosChoferLogueado = data.chofer;
-        localStorage.setItem('chofer_codigo', datosChoferLogueado.codigo);
+        localStorage.removeItem('chofer_codigo');
         document.getElementById('login-overlay').style.display = 'none';
         document.getElementById('driver-status-label').innerHTML = `<i class="fa-solid fa-user-check"></i> ${esc(datosChoferLogueado.nombre)}`;
         document.getElementById('btn-logout').style.display = 'flex';
@@ -2099,8 +2075,11 @@ async function procesarLogin(codigo, esAutomatico = false) {
         await cargarPedidosDeRuta();
         await cargarSolicitudesChofer();
         await cargarCajaChicaChofer();
+        suscribirRealtime();
     } catch (err) {
-        console.error('Login error:', err);
+        await supabaseClient.auth.signOut();
+        document.getElementById('login-overlay').style.display='flex';
+        console.error('Login error:', err.message);
         if (esAutomatico) {
             document.getElementById('login-overlay').style.display = 'flex';
             document.getElementById('driver-status-label').innerHTML = `<i class="fa-solid fa-user-xmark"></i> Sin Sesión`;
@@ -2116,10 +2095,11 @@ async function procesarLogin(codigo, esAutomatico = false) {
     }
 }
 
-function cerrarSesion(preguntar = true) {
+async function cerrarSesion(preguntar = true) {
     if (!preguntar || confirm("¿Cerrar sesión?")) {
         if (watchPositionId) navigator.geolocation.clearWatch(watchPositionId);
         localStorage.removeItem('chofer_codigo');
+        await supabaseClient.auth.signOut();
         location.reload();
     }
 }
@@ -4774,9 +4754,28 @@ function pcUsarUbicacion() {
     );
 }
 
+async function aqOptimizarDocumento(file) {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size < 400000) return file;
+    let bitmap;
+    try {
+        bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, file.type, 0.9));
+        if (!blob || blob.type !== file.type || blob.size >= file.size) return file;
+        return new File([blob], file.name, {type:file.type,lastModified:file.lastModified});
+    } catch (_) { return file; }
+    finally { if (bitmap) bitmap.close(); }
+}
+
 async function pcSubirArchivo(input, hiddenId) {
-    const file = input?.files?.[0];
+    let file = input?.files?.[0];
     if (!file) return;
+    file = await aqOptimizarDocumento(file);
     if (file.size > 10 * 1024 * 1024) {
         input.value = '';
         return toast('El archivo supera el límite de 10 MB.', 'warning');
@@ -5435,7 +5434,6 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         procesarLogin(document.getElementById('input-codigo').value.trim());
     });
-    suscribirRealtime();
     setModoAuto();
     actualizarPreviewEnvases();
     actualizarCalculadoraEfectivo();
