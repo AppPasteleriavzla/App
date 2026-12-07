@@ -1214,9 +1214,11 @@ main,.screen,.form-card,.kpi-card{min-width:0}main img{max-width:100%}.aq-histor
 
             <h3 style="font-size: 0.9rem; font-weight: 800; color: var(--primary-dark); text-align: left;"><i class="fa-solid fa-map-location-dot"></i> Unidades en Ruta</h3>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn-outline" style="border-color: var(--warning); color: #b45309; background: #fffbeb;" onclick="abrirLiquidacionSemanaModal()"><i class="fa-solid fa-scale-balanced"></i> Liquidar Semana / Rezagadas</button>
                 <button class="btn-outline" onclick="exportarGlobalPDF()"><i class="fa-solid fa-file-pdf"></i> PDF</button>
                 <button class="btn-outline btn-export" onclick="exportarGlobalExcel()"><i class="fa-solid fa-file-excel"></i> Excel</button>
             </div>
+            <div id="flota-rezago-banner" style="display:none; padding:12px 14px; border-radius:12px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:0.8rem; line-height:1.45;"></div>
             <div class="fleet-wrapper" id="fleet-list"><div class="loading-text">Cargando flota...</div></div>
 
             <hr style="border: 0; border-top: 1px dashed var(--border);">
@@ -1735,11 +1737,14 @@ main,.screen,.form-card,.kpi-card{min-width:0}main img{max-width:100%}.aq-histor
 <div id="fleetModal" class="modal-overlay">
     <div class="modal-container">
         <div class="modal-header"><h3 id="modal-fleet-name"><i class="fa-solid fa-truck"></i> Camión</h3><button class="modal-close" onclick="cerrarModal('fleetModal')"><i class="fa-solid fa-xmark"></i></button></div>
+        <div id="modal-fleet-period-info" style="display:none; margin-bottom:10px; padding:9px 11px; border-radius:8px; background:#fffbeb; border-left:3px solid #f59e0b; color:#92400e; font-size:0.76rem; line-height:1.45;"></div>
         <div class="modal-stat">
-            <p>Ingresos (Hoy): <span id="modal-fleet-income">Bs. 0.00</span></p>
+            <p id="modal-fleet-income-label">Ingresos (Hoy): <span id="modal-fleet-income">Bs. 0.00</span></p>
+            <p id="modal-fleet-income-hoy-row" style="display:none;"><small style="color:var(--text-muted); font-weight:600;">Solo hoy:</small> <span id="modal-fleet-income-hoy" style="font-size:0.85rem;">Bs. 0.00</span></p>
             <p>Unidades Entregadas: <span id="modal-fleet-units">0</span></p>
             <p style="margin-top:-6px; padding-left:0;"><small style="color:var(--text-muted); font-weight:600; font-size:0.72rem;" id="modal-fleet-units-sub">— agua / — otros</small></p>
             <p>Comisión Chofer: <span id="modal-fleet-comision">Bs. 0.00</span></p>
+            <p id="modal-fleet-cobranza-row" style="display:none; margin-top:4px;"><small id="modal-fleet-cobranza-sub" style="color:var(--text-muted); font-weight:600; font-size:0.72rem;"></small></p>
         </div>
         <h4 style="font-size: 0.85rem; margin-bottom: 8px;">📦 Stock actual en camión (todos los productos)</h4>
         <div id="modal-fleet-stock" style="margin-bottom: 15px;"></div>
@@ -1774,7 +1779,11 @@ main,.screen,.form-card,.kpi-card{min-width:0}main img{max-width:100%}.aq-histor
 <div id="cerrarRutaModal" class="modal-overlay">
     <div class="modal-container">
         <div class="modal-header"><h3><i class="fa-solid fa-lock"></i> Cerrar Ruta</h3><button class="modal-close" onclick="cerrarModal('cerrarRutaModal')"><i class="fa-solid fa-xmark"></i></button></div>
-        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 15px;">Ingresa el <strong>stock físico real</strong> que retorna. El sistema ya calculó el stock teórico.</p>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">Ingresa el <strong>stock físico real</strong> que retorna. El sistema ya calculó el stock teórico.</p>
+        <div id="cerrar-ruta-periodo-info" style="display:none; margin-bottom:10px; padding:10px 12px; border-radius:8px; background:#fffbeb; border-left:3px solid #f59e0b; color:#92400e; font-size:0.78rem; line-height:1.4;"></div>
+        <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            <button type="button" class="btn-sm" style="background:#f1f5f9; color:#334155; border:1px solid var(--border);" onclick="ponerSobrantesCerrarEnCero()"><i class="fa-solid fa-eraser"></i> Poner retornos en 0</button>
+        </div>
         <div id="cerrar-ruta-lista"><div class="loading-text">Calculando...</div></div>
         <div class="input-group" style="margin-top: 15px;">
             <label>Botellones vacíos recuperados</label>
@@ -1783,6 +1792,65 @@ main,.screen,.form-card,.kpi-card{min-width:0}main img{max-width:100%}.aq-histor
         <div id="cerrar-ruta-vacios-info" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; background:#e0f2fe; border-left:3px solid #0284c7; color:#0369a1; font-size:0.78rem;"></div>
         <div id="cerrar-ruta-efectivo-info" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; background:#dcfce7; border-left:3px solid #16a34a; color:#166534; font-size:0.78rem;"></div>
         <button class="btn-solid btn-solid-danger" onclick="confirmarCerrarRuta()"><i class="fa-solid fa-lock"></i> Confirmar Cierre</button>
+    </div>
+</div>
+
+<div id="liquidacionSemanaModal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 760px; width: 96%;">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-scale-balanced" style="color:#b45309;"></i> Liquidación Semanal y Rutas Rezagadas</h3>
+            <button class="modal-close" onclick="cerrarModal('liquidacionSemanaModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="prestamos-tabs" id="liq-tabs" style="margin-bottom:12px;">
+            <button type="button" class="prestamos-tab active" data-tab="rezagadas" onclick="cambiarTabLiquidacion('rezagadas', this)">Rutas abiertas (<span id="liq-tab-rezagadas-count">0</span>)</button>
+            <button type="button" class="prestamos-tab" data-tab="semanal" onclick="cambiarTabLiquidacion('semanal', this)">Liquidación por chofer</button>
+            <button type="button" class="prestamos-tab" data-tab="cortes" onclick="cambiarTabLiquidacion('cortes', this)">Historial de cortes</button>
+        </div>
+
+        <div id="liq-panel-rezagadas">
+            <div class="info-block" style="margin-bottom:10px;">
+                <i class="fa-solid fa-circle-info"></i>
+                Aquí ves todas las rutas activas con su fecha de apertura y ventas acumuladas. Cierra las rutas de días o semanas anteriores para empezar la semana en limpio sin perder historial.
+            </div>
+            <div id="liq-rezagadas-acciones" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;"></div>
+            <div id="liq-rezagadas-lista" style="display:flex; flex-direction:column; gap:10px;">
+                <div class="loading-text">Cargando rutas abiertas...</div>
+            </div>
+        </div>
+
+        <div id="liq-panel-semanal" style="display:none;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                <button type="button" class="btn-sm btn-sm-primary" onclick="setRangoLiquidacionPreset('semana_pasada')">Semana pasada (Lun–Dom)</button>
+                <button type="button" class="btn-sm" style="background:#f1f5f9;color:#1e293b;border:1px solid var(--border);" onclick="setRangoLiquidacionPreset('esta_semana')">Esta semana</button>
+                <button type="button" class="btn-sm" style="background:#f1f5f9;color:#1e293b;border:1px solid var(--border);" onclick="setRangoLiquidacionPreset('hoy')">Hoy</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:end; margin-bottom:10px;">
+                <div class="input-group" style="flex:1; min-width:130px; margin-bottom:0;">
+                    <label>Desde</label>
+                    <input type="date" id="liq-desde" onchange="cargarLiquidacionSemanal()">
+                </div>
+                <div class="input-group" style="flex:1; min-width:130px; margin-bottom:0;">
+                    <label>Hasta</label>
+                    <input type="date" id="liq-hasta" onchange="cargarLiquidacionSemanal()">
+                </div>
+                <button type="button" class="btn-outline" style="margin-top:0; height:44px;" onclick="exportarLiquidacionSemanalPDF()"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; font-weight:700; color:var(--text-main); margin-bottom:10px; cursor:pointer;">
+                <input type="checkbox" id="liq-solo-pendiente" checked onchange="cargarLiquidacionSemanal()" style="width:auto;">
+                Descontar lo ya liquidado en cortes anteriores (empezar desde último corte)
+            </label>
+            <div id="liq-semanal-aviso-sql" style="display:none; margin-bottom:10px; padding:10px 12px; border-radius:8px; background:#eff6ff; border-left:3px solid #2563eb; color:#1e40af; font-size:0.76rem;"></div>
+            <div id="liq-semanal-totales" class="modal-stat" style="margin-bottom:10px;"></div>
+            <div id="liq-semanal-lista" style="display:flex; flex-direction:column; gap:10px;">
+                <div class="loading-text">Calculando liquidación...</div>
+            </div>
+        </div>
+
+        <div id="liq-panel-cortes" style="display:none;">
+            <div id="liq-cortes-lista" style="display:flex; flex-direction:column; gap:8px;">
+                <div class="loading-text">Cargando cortes...</div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -2181,6 +2249,9 @@ let mapMarkers = {};
 let currentFleetId = null;
 let currentFleetName = '';
 let currentFleetChoferId = null;
+let currentFleetStats = null;
+let liquidacionesTableOk = null;
+let liquidacionSemanalCache = { desde: '', hasta: '', rows: [], totales: null };
 let carritoDespacho = [];
 let carritoRecarga = [];
 let cerrarRutaItems = [];
@@ -3138,6 +3209,60 @@ document.getElementById('form-flota').addEventListener('submit', async (e) => {
 // ============================================
 // FLOTA
 // ============================================
+function diasDesdeFecha(isoStr) {
+    if (!isoStr) return 0;
+    const d = new Date(isoStr);
+    const hoy = new Date();
+    const a = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const b = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    return Math.max(0, Math.round((b - a) / 86400000));
+}
+
+function esErrorTablaNoExiste(err) {
+    const msg = `${err?.message || ''} ${err?.details || ''}`.toLowerCase();
+    return err?.code === '42P01' || err?.code === 'PGRST205' || /does not exist|no existe|schema cache|could not find the table/i.test(msg);
+}
+
+async function obtenerUltimoCorteFlota(flotaId) {
+    if (liquidacionesTableOk === false) return null;
+    try {
+        const { data, error } = await supabaseClient
+            .from('liquidaciones_ruta')
+            .select('id, fecha_hasta, tipo, created_at')
+            .eq('flota_id', flotaId)
+            .order('fecha_hasta', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+        if (error) {
+            if (esErrorTablaNoExiste(error)) { liquidacionesTableOk = false; return null; }
+            throw error;
+        }
+        liquidacionesTableOk = true;
+        return data || null;
+    } catch (e) {
+        return null;
+    }
+}
+
+async function registrarCorteLiquidacionSilencioso(payload) {
+    if (liquidacionesTableOk === false) return false;
+    try {
+        const { error } = await supabaseClient.rpc('rpc_registrar_liquidacion_ruta', payload);
+        if (error) {
+            if (esErrorTablaNoExiste(error) || /could not find the function|does not exist/i.test(error.message || '')) {
+                liquidacionesTableOk = false;
+            } else {
+                console.warn('No se pudo registrar corte en liquidaciones_ruta:', error.message || error);
+            }
+            return false;
+        }
+        liquidacionesTableOk = true;
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
 async function fetchFlota() {
     try {
         const { data, error } = await supabaseClient.from('flota').select('*, choferes(nombre, placa)').order('created_at', { ascending: false });
@@ -3164,6 +3289,23 @@ async function fetchFlota() {
             ? `${totalAgua} agua + ${totalUnidades - totalAgua} otros`
             : 'Unidades en camiones';
 
+        const rezagadas = activas.filter(f => diasDesdeFecha(f.created_at) >= 1);
+        const banner = document.getElementById('flota-rezago-banner');
+        if (banner) {
+            if (rezagadas.length) {
+                banner.style.display = 'flex';
+                banner.style.alignItems = 'center';
+                banner.style.justifyContent = 'space-between';
+                banner.style.gap = '10px';
+                banner.style.flexWrap = 'wrap';
+                banner.innerHTML = `<div><i class="fa-solid fa-triangle-exclamation"></i> Hay <strong>${rezagadas.length}</strong> ruta(s) abierta(s) de días anteriores sin liquidar/cerrar. Puedes cerrarlas o hacer corte semanal para empezar la semana en limpio.</div>
+                    <button type="button" class="btn-sm btn-sm-warning" onclick="abrirLiquidacionSemanaModal('rezagadas')"><i class="fa-solid fa-scale-balanced"></i> Revisar y liquidar</button>`;
+            } else {
+                banner.style.display = 'none';
+                banner.innerHTML = '';
+            }
+        }
+
         const cont = document.getElementById('fleet-list');
         if (!activas.length) { cont.innerHTML = '<div class="loading-text">No hay unidades en ruta.</div>'; return; }
 
@@ -3182,8 +3324,12 @@ async function fetchFlota() {
                 return `<span class="fleet-producto-chip ${low ? 'low' : ''}">${esc(p.productos?.nombre || 'Producto')}: ${p.cantidad_actual}</span>`;
             }).join('');
             const totalUnid = productosFlota.reduce((a,s) => a + Number(s.cantidad_actual || 0), 0);
+            const diasAbierta = diasDesdeFecha(f.created_at);
+            const badgeAntiguedad = diasAbierta >= 1
+                ? `<span style="display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;font-size:0.65rem;font-weight:800;background:#fef3c7;color:#92400e;">Abierta ${formatDate(f.created_at)} (${diasAbierta}d)</span>`
+                : '';
             return `<div class="fleet-card">
-                <div class="fleet-header"><div class="fleet-name"><i class="fa-solid fa-truck"></i> ${esc(f.nombre)}</div><div class="fleet-trip">En curso • ${totalUnid} unid.</div></div>
+                <div class="fleet-header"><div class="fleet-name"><i class="fa-solid fa-truck"></i> ${esc(f.nombre)}${badgeAntiguedad}</div><div class="fleet-trip">En curso • ${totalUnid} unid.</div></div>
                 <div class="fleet-chofer"><i class="fa-solid fa-id-card"></i> <strong>${esc(f.choferes?.nombre || 'N/A')}</strong> • ${esc(f.choferes?.placa || 'S/P')}</div>
                 <div class="fleet-productos">${chips || '<span style="color:var(--text-muted);font-size:0.75rem;">Sin productos cargados</span>'}</div>
                 <button class="btn-sm btn-sm-primary" style="width: 100%; padding: 10px;" onclick="openFleetModal('${f.id}')">
@@ -3194,6 +3340,85 @@ async function fetchFlota() {
     } catch (e) { console.error(e); }
 }
 
+async function calcularResumenFlotaAbierta(flotaObj) {
+    const ultimoCorte = await obtenerUltimoCorteFlota(flotaObj.id);
+    const fechaBase = ultimoCorte?.fecha_hasta && new Date(ultimoCorte.fecha_hasta) > new Date(flotaObj.created_at)
+        ? ultimoCorte.fecha_hasta
+        : flotaObj.created_at;
+    const usandoCorte = Boolean(ultimoCorte?.fecha_hasta && new Date(ultimoCorte.fecha_hasta) > new Date(flotaObj.created_at));
+
+    let query = supabaseClient.from('entregas')
+        .select('id, total, unidades, metodo_pago, estado, vacios_devueltos, comision_total, created_at, entregas_detalles(producto_id, cantidad, comision_unitaria, productos(requiere_envase))')
+        .eq('flota_id', flotaObj.id)
+        .order('created_at', { ascending: false });
+    if (usandoCorte) query = query.gt('created_at', fechaBase);
+    else if (fechaBase) query = query.gte('created_at', fechaBase);
+
+    const { data: entregasFlota, error } = await query;
+    if (error) throw error;
+
+    const hoy = hoyISO();
+    const res = {
+        desdeISO: fechaBase,
+        usandoCorte,
+        esMultidia: diasDesdeFecha(fechaBase) >= 1,
+        incomeHoy: 0,
+        incomeAcum: 0,
+        unitsHoy: 0,
+        unitsAcum: 0,
+        aguaHoy: 0,
+        aguaAcum: 0,
+        comisionHoy: 0,
+        comisionAcum: 0,
+        vaciosHoy: 0,
+        vaciosAcum: 0,
+        entregasCountAcum: 0,
+        cobranzaHoy: { Efectivo: 0, QR: 0, Transferencia: 0, Crédito: 0 },
+        cobranzaAcum: { Efectivo: 0, QR: 0, Transferencia: 0, Crédito: 0 }
+    };
+
+    (entregasFlota || []).forEach(e => {
+        if ((e.estado || 'Entregado') !== 'Entregado') return;
+        const esHoy = fechaLocalISO(new Date(e.created_at)) === hoy;
+        const total = Number(e.total || 0);
+        const vacios = Number(e.vacios_devueltos || 0);
+        const metodo = e.metodo_pago || 'N/A';
+
+        let unid = 0, agua = 0, com = 0;
+        if (Array.isArray(e.entregas_detalles) && e.entregas_detalles.length) {
+            e.entregas_detalles.forEach(d => {
+                const c = Number(d.cantidad || 0);
+                unid += c;
+                com += c * Number(d.comision_unitaria || 0);
+                const prod = d.productos || productosGlobal.find(p => String(p.id) === String(d.producto_id));
+                if (prod?.requiere_envase) agua += c;
+            });
+        } else {
+            unid = Number(e.unidades || 0);
+            com = Number(e.comision_total || 0);
+        }
+
+        res.entregasCountAcum += 1;
+        res.incomeAcum += total;
+        res.unitsAcum += unid;
+        res.aguaAcum += agua;
+        res.comisionAcum += com;
+        res.vaciosAcum += vacios;
+        if (res.cobranzaAcum[metodo] != null) res.cobranzaAcum[metodo] += total;
+
+        if (esHoy) {
+            res.incomeHoy += total;
+            res.unitsHoy += unid;
+            res.aguaHoy += agua;
+            res.comisionHoy += com;
+            res.vaciosHoy += vacios;
+            if (res.cobranzaHoy[metodo] != null) res.cobranzaHoy[metodo] += total;
+        }
+    });
+
+    return res;
+}
+
 async function openFleetModal(id) {
     const f = flotaGlobalTodas.find(x => String(x.id) === String(id));
     if (!f) return alert('Unidad no encontrada');
@@ -3201,32 +3426,61 @@ async function openFleetModal(id) {
     currentFleetName = f.nombre;
     currentFleetChoferId = f.chofer_id;
 
-    const hoy = hoyISO();
-    const desde = document.getElementById('entregas-desde');
-    const hasta = document.getElementById('entregas-hasta');
-    if (desde.value !== hoy || hasta.value !== hoy) {
-        desde.value = hoy; hasta.value = hoy;
-        await fetchEntregas();
-    }
-
     document.getElementById('modal-fleet-name').innerHTML = `<i class="fa-solid fa-truck"></i> ${esc(f.nombre)}`;
+    document.getElementById('modal-fleet-income').innerText = '...';
+    document.getElementById('modal-fleet-units').innerText = '...';
+    document.getElementById('modal-fleet-comision').innerText = '...';
+    document.getElementById('modal-fleet-stock').innerHTML = '<div class="loading-text">Cargando...</div>';
+    document.getElementById('fleetModal').style.display = 'flex';
 
-    let income = 0, totalUnidades = 0, totalAgua = 0;
-    entregasDelDia.forEach(e => {
-        if (e.flota_id !== id || e.estado !== 'Entregado') return;
-        income += Number(e.total);
-        (e.entregas_detalles || []).forEach(d => {
-            totalUnidades += Number(d.cantidad || 0);
-            const prod = productosGlobal.find(p => String(p.id) === String(d.producto_id));
-            if (prod?.requiere_envase) totalAgua += Number(d.cantidad || 0);
-        });
-    });
-    document.getElementById('modal-fleet-income').innerText = fmtBs(income);
-    document.getElementById('modal-fleet-units').innerText = totalUnidades;
-    document.getElementById('modal-fleet-units-sub').innerText = totalUnidades > 0
-        ? `${totalAgua} agua / ${totalUnidades - totalAgua} otros`
-        : '— agua / — otros';
-    document.getElementById('modal-fleet-comision').innerText = fmtBs(reporteComisionesGlobal[id] || 0);
+    try {
+        const stats = await calcularResumenFlotaAbierta(f);
+        currentFleetStats = stats;
+
+        const periodEl = document.getElementById('modal-fleet-period-info');
+        const hoyRow = document.getElementById('modal-fleet-income-hoy-row');
+        const incomeLabel = document.getElementById('modal-fleet-income-label');
+        const cobRow = document.getElementById('modal-fleet-cobranza-row');
+        const cobSub = document.getElementById('modal-fleet-cobranza-sub');
+
+        if (stats.esMultidia || stats.usandoCorte) {
+            if (periodEl) {
+                periodEl.style.display = 'block';
+                periodEl.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> ${stats.usandoCorte ? 'Pendiente desde último corte' : 'Ruta abierta desde'} <strong>${formatDate(stats.desdeISO)} ${formatTime(stats.desdeISO)}</strong> (${stats.entregasCountAcum} entrega(s)).`;
+            }
+            if (incomeLabel) incomeLabel.innerHTML = `Ingresos (Acumulado): <span id="modal-fleet-income">${fmtBs(stats.incomeAcum)}</span>`;
+            if (hoyRow) {
+                hoyRow.style.display = 'block';
+                document.getElementById('modal-fleet-income-hoy').innerText = fmtBs(stats.incomeHoy);
+            }
+            document.getElementById('modal-fleet-units').innerText = stats.unitsAcum;
+            document.getElementById('modal-fleet-units-sub').innerText = stats.unitsAcum > 0
+                ? `${stats.aguaAcum} agua / ${stats.unitsAcum - stats.aguaAcum} otros (hoy: ${stats.unitsHoy})`
+                : '— agua / — otros';
+            document.getElementById('modal-fleet-comision').innerText = fmtBs(stats.comisionAcum);
+        } else {
+            if (periodEl) periodEl.style.display = 'none';
+            if (incomeLabel) incomeLabel.innerHTML = `Ingresos (Hoy): <span id="modal-fleet-income">${fmtBs(stats.incomeHoy)}</span>`;
+            if (hoyRow) hoyRow.style.display = 'none';
+            document.getElementById('modal-fleet-units').innerText = stats.unitsHoy;
+            document.getElementById('modal-fleet-units-sub').innerText = stats.unitsHoy > 0
+                ? `${stats.aguaHoy} agua / ${stats.unitsHoy - stats.aguaHoy} otros`
+                : '— agua / — otros';
+            document.getElementById('modal-fleet-comision').innerText = fmtBs(stats.comisionHoy);
+        }
+
+        const c = stats.cobranzaAcum;
+        if (cobRow && cobSub) {
+            if (stats.incomeAcum > 0) {
+                cobRow.style.display = 'block';
+                cobSub.innerText = `Cobranza: Efec. ${fmtBs(c.Efectivo)} · QR ${fmtBs(c.QR)} · Transf. ${fmtBs(c.Transferencia)} · Créd. ${fmtBs(c.Crédito)}`;
+            } else {
+                cobRow.style.display = 'none';
+            }
+        }
+    } catch (e) {
+        console.warn('No se pudo calcular resumen acumulado de flota:', e?.message || e);
+    }
 
     const { data: stock } = await supabaseClient.from('flota_stock').select('id, producto_id, cantidad_actual, cantidad_inicial, productos(nombre, requiere_envase)').eq('flota_id', id);
     const stockDiv = document.getElementById('modal-fleet-stock');
@@ -3236,8 +3490,6 @@ async function openFleetModal(id) {
             <div style="flex:1;min-width:0;"><strong>${esc(s.productos?.nombre || 'Producto')}</strong> ${s.productos?.requiere_envase ? '<span style="font-size:0.65rem;color:var(--primary);">🔄</span>' : ''}<br><small style="color:var(--text-muted)">Cargado: ${Number(s.cantidad_inicial || 0)} · Disponible: ${Number(s.cantidad_actual || 0)}</small></div>
             <div style="text-align:right;display:flex;align-items:center;gap:8px;"><strong>${Number(s.cantidad_actual || 0)}</strong><button type="button" class="btn-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;white-space:nowrap;" onclick="anularProductoFlota('${String(s.id)}','${String(s.producto_id)}','${String(id)}')"><i class="fa-solid fa-ban"></i> Anular</button></div>
         </div>`).join('');
-
-    document.getElementById('fleetModal').style.display = 'flex';
 }
 
 // Anula la carga de un producto antes de que la flota lo haya vendido o recargado.
@@ -3335,6 +3587,8 @@ async function abrirCerrarRutaModal() {
     cerrarModal('fleetModal');
     document.getElementById('cerrar-ruta-lista').innerHTML = '<div class="loading-text">Calculando...</div>';
     document.getElementById('cerrar-ruta-vacios').value = '0';
+    const infoPeriodo = document.getElementById('cerrar-ruta-periodo-info');
+    if (infoPeriodo) { infoPeriodo.style.display = 'none'; infoPeriodo.innerHTML = ''; }
     const infoVacios = document.getElementById('cerrar-ruta-vacios-info');
     infoVacios.style.display = 'none';
     infoVacios.innerHTML = '';
@@ -3345,37 +3599,36 @@ async function abrirCerrarRutaModal() {
     cobranzaChoferActual = { Efectivo: 0, QR: 0, Transferencia: 0, Crédito: 0 };
     document.getElementById('cerrarRutaModal').style.display = 'flex';
 
-    // Vacíos y cobranza que el chofer registró en sus entregas de hoy
+    // Vacíos y cobranza acumulados de la ruta (desde apertura o último corte)
     try {
-        const inicio = new Date(); inicio.setHours(0, 0, 0, 0);
-        const fin = new Date(); fin.setHours(23, 59, 59, 999);
-        const { data: entregasHoy } = await supabaseClient
-            .from('entregas')
-            .select('vacios_devueltos, estado, metodo_pago, total')
-            .eq('flota_id', currentFleetId)
-            .gte('created_at', inicio.toISOString())
-            .lte('created_at', fin.toISOString());
+        const flotaObj = flotaGlobalTodas.find(x => String(x.id) === String(currentFleetId));
+        const stats = flotaObj ? await calcularResumenFlotaAbierta(flotaObj) : null;
+        if (stats) {
+            currentFleetStats = stats;
+            vaciosChoferActual = stats.vaciosAcum;
+            cobranzaChoferActual = { ...stats.cobranzaAcum };
 
-        const validas = (entregasHoy || []).filter(e => (e.estado || 'Entregado') === 'Entregado');
-        vaciosChoferActual = validas.reduce((a, e) => a + Number(e.vacios_devueltos || 0), 0);
-        validas.forEach(e => {
-            const m = e.metodo_pago || 'N/A';
-            if (cobranzaChoferActual[m] != null) cobranzaChoferActual[m] += Number(e.total || 0);
-        });
+            if (infoPeriodo && (stats.esMultidia || stats.usandoCorte)) {
+                infoPeriodo.style.display = 'block';
+                infoPeriodo.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> Liquidación acumulada desde <strong>${formatDate(stats.desdeISO)}</strong> (${stats.entregasCountAcum} entrega(s) pendientes de cierre).`;
+            }
 
-        document.getElementById('cerrar-ruta-vacios').value = vaciosChoferActual;
-        infoVacios.style.display = 'block';
-        infoVacios.innerHTML = `<i class="fa-solid fa-circle-info"></i> El chofer registró <strong>${vaciosChoferActual}</strong> vacío(s) hoy. Ajusta el campo si el conteo físico es distinto.`;
+            document.getElementById('cerrar-ruta-vacios').value = vaciosChoferActual;
+            infoVacios.style.display = 'block';
+            infoVacios.innerHTML = (stats.esMultidia || stats.usandoCorte)
+                ? `<i class="fa-solid fa-circle-info"></i> El chofer registró <strong>${vaciosChoferActual}</strong> vacío(s) en el periodo (hoy: ${stats.vaciosHoy}). Ajusta el campo si el conteo físico es distinto.`
+                : `<i class="fa-solid fa-circle-info"></i> El chofer registró <strong>${vaciosChoferActual}</strong> vacío(s) hoy. Ajusta el campo si el conteo físico es distinto.`;
 
-        const totalCobrado = Object.values(cobranzaChoferActual).reduce((a, v) => a + v, 0);
-        if (totalCobrado > 0) {
-            infoEfectivo.style.display = 'block';
-            infoEfectivo.innerHTML = `<i class="fa-solid fa-money-bill-wave"></i> Cobranza del chofer hoy:
-                <strong>${fmtBs(cobranzaChoferActual.Efectivo)} efectivo</strong> •
-                ${fmtBs(cobranzaChoferActual.QR)} QR •
-                ${fmtBs(cobranzaChoferActual.Transferencia)} transferencia •
-                ${fmtBs(cobranzaChoferActual.Crédito)} crédito
-                <div style="margin-top:4px;">Total cobrado: <strong>${fmtBs(totalCobrado)}</strong></div>`;
+            const totalCobrado = Object.values(cobranzaChoferActual).reduce((a, v) => a + v, 0);
+            if (totalCobrado > 0) {
+                infoEfectivo.style.display = 'block';
+                infoEfectivo.innerHTML = `<i class="fa-solid fa-money-bill-wave"></i> Cobranza del chofer${(stats.esMultidia || stats.usandoCorte) ? ' (acumulada)' : ' hoy'}:
+                    <strong>${fmtBs(cobranzaChoferActual.Efectivo)} efectivo</strong> •
+                    ${fmtBs(cobranzaChoferActual.QR)} QR •
+                    ${fmtBs(cobranzaChoferActual.Transferencia)} transferencia •
+                    ${fmtBs(cobranzaChoferActual.Crédito)} crédito
+                    <div style="margin-top:4px;">Total vendido: <strong>${fmtBs(totalCobrado)}</strong> · Comisión: <strong>${fmtBs(stats.comisionAcum)}</strong></div>`;
+            }
         }
     } catch (e) {
         console.warn('No se pudieron leer los datos del chofer:', e?.message || e);
@@ -3400,6 +3653,11 @@ async function abrirCerrarRutaModal() {
     } catch (e) {
         document.getElementById('cerrar-ruta-lista').innerHTML = '<div class="loading-text">Error al cargar.</div>';
     }
+}
+
+function ponerSobrantesCerrarEnCero() {
+    cerrarRutaItems.forEach(i => { i.fisico = 0; });
+    renderCerrarRuta();
 }
 
 function renderCerrarRuta() {
@@ -3463,6 +3721,31 @@ async function confirmarCerrarRuta() {
         const { data, error } = await supabaseClient.rpc('rpc_cerrar_ruta', { p_flota_id: currentFleetId, p_items_sobrantes: itemsSobrantes, p_vacios_recuperados: vacios });
         if (error) throw error;
         if (!data.success) throw new Error(data.error || 'Error');
+
+        const s = currentFleetStats;
+        if (s && s.entregasCountAcum > 0) {
+            await registrarCorteLiquidacionSilencioso({
+                p_flota_id: currentFleetId,
+                p_chofer_id: currentFleetChoferId,
+                p_tipo: 'cierre_ruta',
+                p_fecha_desde: s.desdeISO,
+                p_fecha_hasta: new Date().toISOString(),
+                p_entregas_count: s.entregasCountAcum,
+                p_ventas_total: s.incomeAcum,
+                p_efectivo_ventas: s.cobranzaAcum.Efectivo || 0,
+                p_qr_ventas: s.cobranzaAcum.QR || 0,
+                p_transferencia_ventas: s.cobranzaAcum.Transferencia || 0,
+                p_credito_ventas: s.cobranzaAcum.Crédito || 0,
+                p_abonos_efectivo: 0,
+                p_gastos_efectivo: 0,
+                p_comisiones_total: s.comisionAcum || 0,
+                p_efectivo_rendido: s.cobranzaAcum.Efectivo || 0,
+                p_vacios_registrados: vaciosChoferActual,
+                p_vacios_entregados: vacios,
+                p_notas: `Cierre de ruta ${currentFleetName}`
+            });
+        }
+
         alert(`✅ Ruta ${currentFleetName} cerrada`);
         cerrarModal('cerrarRutaModal');
         cargarProductos();
@@ -3471,6 +3754,597 @@ async function confirmarCerrarRuta() {
         fetchEnvases();
         cargarStockBajo();
     } catch (e) { alert('Error: ' + e.message); }
+}
+
+// ============================================
+// LIQUIDACIÓN SEMANAL Y RUTAS REZAGADAS
+// ============================================
+function abrirLiquidacionSemanaModal(tabInicial = 'rezagadas') {
+    const modal = document.getElementById('liquidacionSemanaModal');
+    if (!modal) return;
+    if (!document.getElementById('liq-desde')?.value) {
+        setRangoLiquidacionPreset('semana_pasada', false);
+    }
+    modal.style.display = 'flex';
+    const btnTab = document.querySelector(`#liq-tabs .prestamos-tab[data-tab="${tabInicial}"]`);
+    cambiarTabLiquidacion(tabInicial, btnTab);
+}
+
+function cambiarTabLiquidacion(tab, el) {
+    document.querySelectorAll('#liq-tabs .prestamos-tab').forEach(b => b.classList.remove('active'));
+    if (el) el.classList.add('active');
+    const pRez = document.getElementById('liq-panel-rezagadas');
+    const pSem = document.getElementById('liq-panel-semanal');
+    const pCor = document.getElementById('liq-panel-cortes');
+    if (pRez) pRez.style.display = tab === 'rezagadas' ? 'block' : 'none';
+    if (pSem) pSem.style.display = tab === 'semanal' ? 'block' : 'none';
+    if (pCor) pCor.style.display = tab === 'cortes' ? 'block' : 'none';
+
+    if (tab === 'rezagadas') cargarRutasRezagadasModal();
+    if (tab === 'semanal') cargarLiquidacionSemanal();
+    if (tab === 'cortes') cargarHistorialCortes();
+}
+
+async function cargarRutasRezagadasModal() {
+    const lista = document.getElementById('liq-rezagadas-lista');
+    const acciones = document.getElementById('liq-rezagadas-acciones');
+    const countEl = document.getElementById('liq-tab-rezagadas-count');
+    if (lista) lista.innerHTML = '<div class="loading-text">Analizando rutas abiertas...</div>';
+    if (acciones) acciones.innerHTML = '';
+
+    try {
+        const { data: flotas, error } = await supabaseClient
+            .from('flota')
+            .select('*, choferes(id, nombre, placa)')
+            .eq('estado', 'ruta')
+            .order('created_at', { ascending: true });
+        if (error) throw error;
+
+        const activas = flotas || [];
+        if (countEl) countEl.textContent = activas.length;
+        if (!activas.length) {
+            lista.innerHTML = '<div class="prestamo-empty"><i class="fa-solid fa-circle-check"></i>No hay rutas abiertas pendientes. Todo está cerrado y limpio.</div>';
+            return;
+        }
+
+        const ids = activas.map(f => f.id);
+        const minCreated = activas.reduce((min, f) => (!min || new Date(f.created_at) < new Date(min) ? f.created_at : min), null);
+
+        const [{ data: stocks }, { data: entregas }] = await Promise.all([
+            supabaseClient.from('flota_stock').select('flota_id, producto_id, cantidad_actual, cantidad_inicial, productos(nombre)').in('flota_id', ids),
+            supabaseClient.from('entregas').select('id, flota_id, total, comision_total, vacios_devueltos, metodo_pago, estado, created_at').in('flota_id', ids).gte('created_at', minCreated)
+        ]);
+
+        const stockPorFlota = {};
+        (stocks || []).forEach(s => {
+            if (!stockPorFlota[s.flota_id]) stockPorFlota[s.flota_id] = [];
+            stockPorFlota[s.flota_id].push(s);
+        });
+
+        const ventasPorFlota = {};
+        (entregas || []).forEach(e => {
+            if ((e.estado || 'Entregado') !== 'Entregado') return;
+            if (!ventasPorFlota[e.flota_id]) {
+                ventasPorFlota[e.flota_id] = { count: 0, total: 0, efectivo: 0, comision: 0, vacios: 0 };
+            }
+            const v = ventasPorFlota[e.flota_id];
+            v.count += 1;
+            v.total += Number(e.total || 0);
+            if (e.metodo_pago === 'Efectivo') v.efectivo += Number(e.total || 0);
+            v.comision += Number(e.comision_total || 0);
+            v.vacios += Number(e.vacios_devueltos || 0);
+        });
+
+        const rezagadas = activas.filter(f => diasDesdeFecha(f.created_at) >= 1);
+        if (acciones && rezagadas.length) {
+            const totalStockRez = rezagadas.reduce((a, f) => a + (stockPorFlota[f.id] || []).reduce((s, x) => s + Number(x.cantidad_actual || 0), 0), 0);
+            acciones.innerHTML = `
+                <button type="button" class="prestamo-btn warning" onclick="cerrarRutasRezagadasLote(true)">
+                    <i class="fa-solid fa-boxes-packing"></i> Cerrar ${rezagadas.length} rezagada(s) devolviendo ${totalStockRez} ud. al almacén
+                </button>
+                <button type="button" class="prestamo-btn danger" onclick="cerrarRutasRezagadasLote(false)">
+                    <i class="fa-solid fa-broom"></i> Cerrar ${rezagadas.length} rezagada(s) con retorno 0 (limpiar stock viejo)
+                </button>`;
+        }
+
+        lista.innerHTML = activas.map(f => {
+            const dias = diasDesdeFecha(f.created_at);
+            const itemsStock = stockPorFlota[f.id] || [];
+            const stockActual = itemsStock.reduce((a, s) => a + Number(s.cantidad_actual || 0), 0);
+            const v = ventasPorFlota[f.id] || { count: 0, total: 0, efectivo: 0, comision: 0, vacios: 0 };
+            const pill = dias >= 1
+                ? `<span class="ops-pill urgente">Rezago ${dias} día${dias === 1 ? '' : 's'} · ${formatDate(f.created_at)}</span>`
+                : `<span class="ops-pill despachada">Abierta hoy</span>`;
+
+            return `<div class="ops-card">
+                <div class="ops-card-head">
+                    <div>
+                        <div class="ops-card-title"><i class="fa-solid fa-truck"></i> ${esc(f.nombre)}</div>
+                        <div class="ops-card-sub">${esc(f.choferes?.nombre || 'Sin chofer')}${f.choferes?.placa ? ' · ' + esc(f.choferes.placa) : ''}</div>
+                    </div>
+                    ${pill}
+                </div>
+                <div class="ops-meta">
+                    <span><i class="fa-solid fa-box"></i> Stock camión: <strong>${stockActual} ud.</strong></span>
+                    <span><i class="fa-solid fa-receipt"></i> ${v.count} ent. · <strong>${fmtBs(v.total)}</strong></span>
+                    <span><i class="fa-solid fa-money-bill-wave"></i> Efec: ${fmtBs(v.efectivo)}</span>
+                    <span><i class="fa-solid fa-bottle-water"></i> ${v.vacios} vacíos</span>
+                </div>
+                <div class="ops-actions">
+                    <button type="button" class="prestamo-btn primary" onclick="cerrarModal('liquidacionSemanaModal'); openFleetModal('${f.id}')"><i class="fa-solid fa-list-check"></i> Liquidar a detalle</button>
+                    <button type="button" class="prestamo-btn ghost" onclick="cerrarRutaRapida('${f.id}', true)"><i class="fa-solid fa-rotate-left"></i> Cerrar (+almacén)</button>
+                    <button type="button" class="prestamo-btn danger" onclick="cerrarRutaRapida('${f.id}', false)"><i class="fa-solid fa-lock"></i> Cerrar en 0</button>
+                </div>
+            </div>`;
+        }).join('');
+    } catch (e) {
+        lista.innerHTML = `<div class="loading-text" style="color:var(--danger);">Error: ${esc(e.message || e)}</div>`;
+    }
+}
+
+async function cerrarRutaRapida(flotaId, devolverStock) {
+    const f = flotaGlobalTodas.find(x => String(x.id) === String(flotaId));
+    const nombre = f?.nombre || 'la ruta';
+    try {
+        const { data: stock, error: errStock } = await supabaseClient
+            .from('flota_stock')
+            .select('producto_id, cantidad_actual')
+            .eq('flota_id', flotaId);
+        if (errStock) throw errStock;
+
+        const totalStock = (stock || []).reduce((a, s) => a + Number(s.cantidad_actual || 0), 0);
+        const msg = devolverStock
+            ? `¿Cerrar "${nombre}" devolviendo ${totalStock} unidad(es) teóricas al inventario central?`
+            : `¿Cerrar "${nombre}" con retorno 0 (las ${totalStock} unidad(es) viejas NO regresan al almacén)?`;
+        if (!confirm(msg)) return;
+
+        const itemsSobrantes = (stock || []).map(s => ({
+            producto_id: s.producto_id,
+            cantidad: devolverStock ? Number(s.cantidad_actual || 0) : 0
+        }));
+
+        const { data, error } = await supabaseClient.rpc('rpc_cerrar_ruta', {
+            p_flota_id: flotaId,
+            p_items_sobrantes: itemsSobrantes,
+            p_vacios_recuperados: 0
+        });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || 'No se pudo cerrar la ruta');
+
+        await Promise.all([cargarProductos(), fetchFlota(), cargarInventarioFabrica(), cargarStockBajo()]);
+        await cargarRutasRezagadasModal();
+        alert(`✅ Ruta "${nombre}" cerrada.`);
+    } catch (e) {
+        alert('Error al cerrar ruta: ' + (e?.message || e));
+    }
+}
+
+async function cerrarRutasRezagadasLote(devolverStock) {
+    try {
+        const { data: flotas, error } = await supabaseClient
+            .from('flota')
+            .select('id, nombre, created_at')
+            .eq('estado', 'ruta');
+        if (error) throw error;
+
+        const rezagadas = (flotas || []).filter(f => diasDesdeFecha(f.created_at) >= 1);
+        if (!rezagadas.length) return alert('No hay rutas rezagadas anteriores a hoy.');
+
+        const listaNombres = rezagadas.map(f => `• ${f.nombre} (${formatDate(f.created_at)})`).join('\n');
+        const modoTxt = devolverStock
+            ? 'DEVOLVIENDO su stock actual al inventario del almacén'
+            : 'CON RETORNO EN 0 (sin sumar stock viejo al almacén)';
+        if (!confirm(`Se cerrarán ${rezagadas.length} ruta(s) rezagadas ${modoTxt}:\n\n${listaNombres}\n\nEl historial de entregas no se borra. ¿Continuar?`)) return;
+
+        const { data: stocks } = await supabaseClient
+            .from('flota_stock')
+            .select('flota_id, producto_id, cantidad_actual')
+            .in('flota_id', rezagadas.map(f => f.id));
+
+        let cerradas = 0;
+        for (const f of rezagadas) {
+            const st = (stocks || []).filter(s => s.flota_id === f.id);
+            const itemsSobrantes = st.map(s => ({
+                producto_id: s.producto_id,
+                cantidad: devolverStock ? Number(s.cantidad_actual || 0) : 0
+            }));
+            const { data, error: errCierre } = await supabaseClient.rpc('rpc_cerrar_ruta', {
+                p_flota_id: f.id,
+                p_items_sobrantes: itemsSobrantes,
+                p_vacios_recuperados: 0
+            });
+            if (errCierre) throw new Error(`${f.nombre}: ${errCierre.message}`);
+            if (!data?.success) throw new Error(`${f.nombre}: ${data?.error || 'Error'}`);
+            cerradas++;
+        }
+
+        await Promise.all([cargarProductos(), fetchFlota(), cargarInventarioFabrica(), cargarStockBajo()]);
+        await cargarRutasRezagadasModal();
+        alert(`✅ Se cerraron ${cerradas} ruta(s) rezagadas. Ya puedes iniciar la semana en limpio.`);
+    } catch (e) {
+        alert('No se completó el cierre masivo: ' + (e?.message || e));
+        await fetchFlota();
+        await cargarRutasRezagadasModal();
+    }
+}
+
+function setRangoLiquidacionPreset(preset, recargar = true) {
+    const hoy = new Date();
+    const lunesEsta = inicioDeSemana(hoy);
+    let d1 = lunesEsta;
+    let d2 = hoy;
+    if (preset === 'semana_pasada') {
+        d1 = sumarDias(lunesEsta, -7);
+        d2 = sumarDias(lunesEsta, -1);
+    } else if (preset === 'esta_semana') {
+        d1 = lunesEsta;
+        d2 = sumarDias(lunesEsta, 6);
+    } else if (preset === 'hoy') {
+        d1 = hoy;
+        d2 = hoy;
+    }
+    const elDesde = document.getElementById('liq-desde');
+    const elHasta = document.getElementById('liq-hasta');
+    if (elDesde) elDesde.value = fechaLocalISO(d1);
+    if (elHasta) elHasta.value = fechaLocalISO(d2);
+    if (recargar) cargarLiquidacionSemanal();
+}
+
+async function cargarLiquidacionSemanal() {
+    const lista = document.getElementById('liq-semanal-lista');
+    const totEl = document.getElementById('liq-semanal-totales');
+    const avisoSql = document.getElementById('liq-semanal-aviso-sql');
+    const desde = document.getElementById('liq-desde')?.value || hoyISO();
+    const hasta = document.getElementById('liq-hasta')?.value || hoyISO();
+    const soloPendiente = document.getElementById('liq-solo-pendiente')?.checked !== false;
+
+    if (lista) lista.innerHTML = '<div class="loading-text">Calculando liquidación por chofer...</div>';
+    if (totEl) totEl.innerHTML = '';
+
+    try {
+        const desdeUTC = new Date(`${desde}T00:00:00`).toISOString();
+        const hastaUTC = new Date(`${hasta}T23:59:59.999`).toISOString();
+
+        const [resChoferes, resFlotas, resEntregas, resAbonos, resGastos] = await Promise.all([
+            supabaseClient.from('choferes').select('id, nombre, placa, activo').order('nombre'),
+            supabaseClient.from('flota').select('id, chofer_id, nombre'),
+            supabaseClient.from('entregas')
+                .select('id, flota_id, total, metodo_pago, estado, vacios_devueltos, comision_total, created_at, entregas_detalles(cantidad, comision_unitaria)')
+                .gte('created_at', desdeUTC).lte('created_at', hastaUTC).limit(5000),
+            supabaseClient.from('abonos')
+                .select('id, monto, metodo_pago, flota_id, chofer_id, created_at')
+                .gte('created_at', desdeUTC).lte('created_at', hastaUTC).limit(2000),
+            supabaseClient.from('movimientos_caja')
+                .select('id, monto, descripcion, flota_id, chofer_id, metodo_pago, created_at')
+                .eq('tipo', 'egreso')
+                .gte('created_at', desdeUTC).lte('created_at', hastaUTC).limit(2000)
+        ]);
+
+        const errFirst = [resChoferes, resFlotas, resEntregas, resAbonos, resGastos].find(r => r.error);
+        if (errFirst) throw errFirst.error;
+
+        let ultimoCortePorChofer = new Map();
+        if (liquidacionesTableOk !== false) {
+            const { data: cortes, error: errCortes } = await supabaseClient
+                .from('liquidaciones_ruta')
+                .select('chofer_id, fecha_hasta')
+                .not('chofer_id', 'is', null)
+                .order('fecha_hasta', { ascending: false })
+                .limit(500);
+            if (errCortes) {
+                if (esErrorTablaNoExiste(errCortes)) liquidacionesTableOk = false;
+            } else {
+                liquidacionesTableOk = true;
+                (cortes || []).forEach(c => {
+                    if (c.chofer_id && !ultimoCortePorChofer.has(c.chofer_id)) {
+                        ultimoCortePorChofer.set(c.chofer_id, c.fecha_hasta);
+                    }
+                });
+            }
+        }
+
+        if (avisoSql) {
+            if (liquidacionesTableOk === false) {
+                avisoSql.style.display = 'block';
+                avisoSql.innerHTML = `<i class="fa-solid fa-database"></i> Puedes consultar toda la liquidación aquí. Para guardar cortes oficiales en base de datos, ejecuta <code>liquidacion_rutas_y_semana.sql</code> en el SQL Editor de Supabase.`;
+            } else {
+                avisoSql.style.display = 'none';
+            }
+        }
+
+        const choferPorFlota = new Map();
+        (resFlotas.data || []).forEach(f => {
+            if (f.id && f.chofer_id) choferPorFlota.set(f.id, f.chofer_id);
+        });
+
+        const choferesMap = new Map();
+        (resChoferes.data || []).forEach(ch => {
+            choferesMap.set(ch.id, {
+                chofer_id: ch.id,
+                nombre: ch.nombre,
+                placa: ch.placa || '',
+                ultimoCorte: ultimoCortePorChofer.get(ch.id) || null,
+                entregas: 0,
+                ventas: 0,
+                efectivo: 0,
+                qr: 0,
+                transferencia: 0,
+                credito: 0,
+                abonosEfectivo: 0,
+                gastosEfectivo: 0,
+                comision: 0,
+                vacios: 0
+            });
+        });
+
+        const pasaCorte = (choferId, createdAt) => {
+            if (!soloPendiente) return true;
+            const corte = ultimoCortePorChofer.get(choferId);
+            return !corte || new Date(createdAt) > new Date(corte);
+        };
+
+        (resEntregas.data || []).forEach(e => {
+            if ((e.estado || 'Entregado') !== 'Entregado') return;
+            const chId = choferPorFlota.get(e.flota_id);
+            if (!chId || !choferesMap.has(chId) || !pasaCorte(chId, e.created_at)) return;
+            const row = choferesMap.get(chId);
+            const total = Number(e.total || 0);
+            row.entregas += 1;
+            row.ventas += total;
+            if (e.metodo_pago === 'Efectivo') row.efectivo += total;
+            else if (e.metodo_pago === 'QR') row.qr += total;
+            else if (e.metodo_pago === 'Transferencia') row.transferencia += total;
+            else if (e.metodo_pago === 'Crédito') row.credito += total;
+
+            let com = 0;
+            if (Array.isArray(e.entregas_detalles) && e.entregas_detalles.length) {
+                com = e.entregas_detalles.reduce((a, d) => a + Number(d.cantidad || 0) * Number(d.comision_unitaria || 0), 0);
+            } else {
+                com = Number(e.comision_total || 0);
+            }
+            row.comision += com;
+            row.vacios += Number(e.vacios_devueltos || 0);
+        });
+
+        (resAbonos.data || []).forEach(a => {
+            if ((a.metodo_pago || 'Efectivo') !== 'Efectivo') return;
+            const chId = a.chofer_id || choferPorFlota.get(a.flota_id);
+            if (!chId || !choferesMap.has(chId) || !pasaCorte(chId, a.created_at)) return;
+            choferesMap.get(chId).abonosEfectivo += Number(a.monto || 0);
+        });
+
+        (resGastos.data || []).forEach(g => {
+            const parsed = parsearDescripcionGastoAdmin(g);
+            const metodo = g.metodo_pago || parsed.metodo || 'Efectivo';
+            if (metodo !== 'Efectivo') return;
+            let chId = g.chofer_id || choferPorFlota.get(g.flota_id);
+            if (!chId) {
+                const descN = normalizarTextoAdmin(g.descripcion);
+                const match = (resChoferes.data || []).find(c => c.nombre && descN.includes(normalizarTextoAdmin(c.nombre)));
+                if (match) chId = match.id;
+            }
+            if (!chId || !choferesMap.has(chId) || !pasaCorte(chId, g.created_at)) return;
+            choferesMap.get(chId).gastosEfectivo += Number(g.monto || 0);
+        });
+
+        const rows = [...choferesMap.values()]
+            .map(r => ({ ...r, efectivoRendir: r.efectivo + r.abonosEfectivo - r.gastosEfectivo }))
+            .filter(r => r.entregas > 0 || r.abonosEfectivo > 0 || r.gastosEfectivo > 0);
+
+        const totales = rows.reduce((a, r) => ({
+            entregas: a.entregas + r.entregas,
+            ventas: a.ventas + r.ventas,
+            efectivo: a.efectivo + r.efectivo,
+            qr: a.qr + r.qr,
+            transferencia: a.transferencia + r.transferencia,
+            credito: a.credito + r.credito,
+            abonosEfectivo: a.abonosEfectivo + r.abonosEfectivo,
+            gastosEfectivo: a.gastosEfectivo + r.gastosEfectivo,
+            comision: a.comision + r.comision,
+            efectivoRendir: a.efectivoRendir + r.efectivoRendir,
+            vacios: a.vacios + r.vacios
+        }), { entregas: 0, ventas: 0, efectivo: 0, qr: 0, transferencia: 0, credito: 0, abonosEfectivo: 0, gastosEfectivo: 0, comision: 0, efectivoRendir: 0, vacios: 0 });
+
+        liquidacionSemanalCache = { desde, hasta, rows, totales };
+
+        if (totEl) {
+            totEl.innerHTML = `
+                <p>Total vendido (${desde} a ${hasta}): <span>${fmtBs(totales.ventas)}</span></p>
+                <p>Efectivo neto a rendir: <span style="color:#047857;">${fmtBs(totales.efectivoRendir)}</span></p>
+                <p>Comisiones totales: <span>${fmtBs(totales.comision)}</span></p>
+                <p><small style="color:var(--text-muted);font-weight:600;">${totales.entregas} entrega(s) · QR ${fmtBs(totales.qr)} · Transf. ${fmtBs(totales.transferencia)} · Créd. ${fmtBs(totales.credito)} · Abonos efec. ${fmtBs(totales.abonosEfectivo)} · Gastos efec. ${fmtBs(totales.gastosEfectivo)}</small></p>`;
+        }
+
+        if (!rows.length) {
+            lista.innerHTML = '<div class="prestamo-empty"><i class="fa-solid fa-circle-check"></i>No hay movimientos pendientes de liquidar en este rango.</div>';
+            return;
+        }
+
+        lista.innerHTML = (liquidacionesTableOk !== false && rows.length > 1
+            ? `<div style="display:flex;justify-content:flex-end;margin-bottom:4px;">
+                <button type="button" class="prestamo-btn success" onclick="registrarCorteTodaSemana()"><i class="fa-solid fa-check-double"></i> Liquidar toda la semana (${rows.length} choferes)</button>
+               </div>`
+            : '') + rows.map(r => `
+            <div class="ops-card">
+                <div class="ops-card-head">
+                    <div>
+                        <div class="ops-card-title"><i class="fa-solid fa-user-tie"></i> ${esc(r.nombre)}${r.placa ? ' · ' + esc(r.placa) : ''}</div>
+                        <div class="ops-card-sub">${r.entregas} entrega(s) · ${r.vacios} vacíos${r.ultimoCorte ? ' · Últ. corte: ' + formatDate(r.ultimoCorte) : ''}</div>
+                    </div>
+                    <span class="ops-pill despachada">Rendir ${fmtBs(r.efectivoRendir)}</span>
+                </div>
+                <div class="ops-meta">
+                    <span>Vendido: <strong>${fmtBs(r.ventas)}</strong></span>
+                    <span>Efec: <strong>${fmtBs(r.efectivo)}</strong></span>
+                    <span>QR: ${fmtBs(r.qr)}</span>
+                    <span>Transf: ${fmtBs(r.transferencia)}</span>
+                    <span>Créd: ${fmtBs(r.credito)}</span>
+                    <span>+Abonos: ${fmtBs(r.abonosEfectivo)}</span>
+                    <span>−Gastos: ${fmtBs(r.gastosEfectivo)}</span>
+                    <span>Comisión: <strong>${fmtBs(r.comision)}</strong></span>
+                </div>
+                ${liquidacionesTableOk !== false ? `<div class="ops-actions">
+                    <button type="button" class="prestamo-btn success" onclick="registrarCorteChofer('${r.chofer_id}')"><i class="fa-solid fa-check"></i> Liquidar / Guardar corte</button>
+                </div>` : ''}
+            </div>`).join('');
+    } catch (e) {
+        lista.innerHTML = `<div class="loading-text" style="color:var(--danger);">Error al calcular liquidación: ${esc(e.message || e)}</div>`;
+    }
+}
+
+async function registrarCorteChofer(choferId) {
+    const r = (liquidacionSemanalCache.rows || []).find(x => String(x.chofer_id) === String(choferId));
+    if (!r) return;
+    if (!confirm(`¿Registrar liquidación para ${r.nombre} (${liquidacionSemanalCache.desde} a ${liquidacionSemanalCache.hasta})?\n\nVendido: ${fmtBs(r.ventas)}\nEfectivo a rendir: ${fmtBs(r.efectivoRendir)}\nComisión: ${fmtBs(r.comision)}\n\nDespués de liquidar, su acumulado pendiente arrancará en Bs. 0.00.`)) return;
+
+    try {
+        const desdeISO = new Date(`${liquidacionSemanalCache.desde}T00:00:00`).toISOString();
+        const hastaDate = new Date(`${liquidacionSemanalCache.hasta}T23:59:59.999`);
+        const ahora = new Date();
+        const hastaISO = (hastaDate > ahora ? ahora : hastaDate).toISOString();
+
+        const { data, error } = await supabaseClient.rpc('rpc_registrar_liquidacion_ruta', {
+            p_flota_id: null,
+            p_chofer_id: r.chofer_id,
+            p_tipo: 'corte_semana',
+            p_fecha_desde: desdeISO,
+            p_fecha_hasta: hastaISO,
+            p_entregas_count: r.entregas,
+            p_ventas_total: r.ventas,
+            p_efectivo_ventas: r.efectivo,
+            p_qr_ventas: r.qr,
+            p_transferencia_ventas: r.transferencia,
+            p_credito_ventas: r.credito,
+            p_abonos_efectivo: r.abonosEfectivo,
+            p_gastos_efectivo: r.gastosEfectivo,
+            p_comisiones_total: r.comision,
+            p_efectivo_rendido: r.efectivoRendir,
+            p_vacios_registrados: r.vacios,
+            p_vacios_entregados: r.vacios,
+            p_notas: `Liquidación ${liquidacionSemanalCache.desde} al ${liquidacionSemanalCache.hasta}`
+        });
+        if (error) throw error;
+        if (!data?.success) throw new Error('No se pudo guardar el corte');
+        alert(`✅ Liquidación guardada para ${r.nombre}.`);
+        await cargarLiquidacionSemanal();
+    } catch (e) {
+        alert('Error al guardar liquidación: ' + (e?.message || e));
+    }
+}
+
+async function registrarCorteTodaSemana() {
+    const rows = liquidacionSemanalCache.rows || [];
+    if (!rows.length) return;
+    if (!confirm(`¿Registrar liquidación para los ${rows.length} choferes del periodo ${liquidacionSemanalCache.desde} a ${liquidacionSemanalCache.hasta}?\n\nTotal vendido: ${fmtBs(liquidacionSemanalCache.totales?.ventas || 0)}\nEfectivo a rendir: ${fmtBs(liquidacionSemanalCache.totales?.efectivoRendir || 0)}`)) return;
+
+    try {
+        const desdeISO = new Date(`${liquidacionSemanalCache.desde}T00:00:00`).toISOString();
+        const hastaDate = new Date(`${liquidacionSemanalCache.hasta}T23:59:59.999`);
+        const ahora = new Date();
+        const hastaISO = (hastaDate > ahora ? ahora : hastaDate).toISOString();
+
+        for (const r of rows) {
+            const { error } = await supabaseClient.rpc('rpc_registrar_liquidacion_ruta', {
+                p_flota_id: null,
+                p_chofer_id: r.chofer_id,
+                p_tipo: 'corte_semana',
+                p_fecha_desde: desdeISO,
+                p_fecha_hasta: hastaISO,
+                p_entregas_count: r.entregas,
+                p_ventas_total: r.ventas,
+                p_efectivo_ventas: r.efectivo,
+                p_qr_ventas: r.qr,
+                p_transferencia_ventas: r.transferencia,
+                p_credito_ventas: r.credito,
+                p_abonos_efectivo: r.abonosEfectivo,
+                p_gastos_efectivo: r.gastosEfectivo,
+                p_comisiones_total: r.comision,
+                p_efectivo_rendido: r.efectivoRendir,
+                p_vacios_registrados: r.vacios,
+                p_vacios_entregados: r.vacios,
+                p_notas: `Liquidación grupal ${liquidacionSemanalCache.desde} al ${liquidacionSemanalCache.hasta}`
+            });
+            if (error) throw error;
+        }
+        alert('✅ Semana liquidada correctamente para todos los choferes.');
+        await cargarLiquidacionSemanal();
+    } catch (e) {
+        alert('Error al liquidar semana: ' + (e?.message || e));
+    }
+}
+
+async function cargarHistorialCortes() {
+    const cont = document.getElementById('liq-cortes-lista');
+    if (!cont) return;
+    cont.innerHTML = '<div class="loading-text">Cargando historial de cortes...</div>';
+    try {
+        const { data, error } = await supabaseClient
+            .from('liquidaciones_ruta')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(40);
+        if (error) {
+            if (esErrorTablaNoExiste(error)) {
+                liquidacionesTableOk = false;
+                cont.innerHTML = '<div class="prestamo-empty"><i class="fa-solid fa-database"></i>Ejecuta <code>liquidacion_rutas_y_semana.sql</code> en el SQL Editor de Supabase para habilitar el historial de cortes.</div>';
+                return;
+            }
+            throw error;
+        }
+        liquidacionesTableOk = true;
+        if (!data || !data.length) {
+            cont.innerHTML = '<div class="prestamo-empty"><i class="fa-solid fa-clock-rotate-left"></i>Todavía no hay liquidaciones guardadas.</div>';
+            return;
+        }
+        cont.innerHTML = data.map(c => `
+            <div class="ops-card">
+                <div class="ops-card-head">
+                    <div>
+                        <div class="ops-card-title">${esc(c.chofer_nombre || c.ruta_nombre || 'Liquidación')}</div>
+                        <div class="ops-card-sub">${formatDate(c.fecha_desde)} → ${formatDate(c.fecha_hasta)} · ${esc(c.registrado_por || 'Administración')}</div>
+                    </div>
+                    <span class="ops-pill ${c.tipo === 'cierre_ruta' ? 'aprobada' : 'despachada'}">${c.tipo === 'cierre_ruta' ? 'Cierre ruta' : 'Corte semana'}</span>
+                </div>
+                <div class="ops-meta">
+                    <span>Entregas: <strong>${c.entregas_count}</strong></span>
+                    <span>Vendido: <strong>${fmtBs(c.ventas_total)}</strong></span>
+                    <span>Efec. rendido: <strong>${fmtBs(c.efectivo_rendido)}</strong></span>
+                    <span>Comisión: <strong>${fmtBs(c.comisiones_total)}</strong></span>
+                </div>
+            </div>`).join('');
+    } catch (e) {
+        cont.innerHTML = `<div class="loading-text" style="color:var(--danger);">Error: ${esc(e.message || e)}</div>`;
+    }
+}
+
+function exportarLiquidacionSemanalPDF() {
+    const { desde, hasta, rows, totales } = liquidacionSemanalCache || {};
+    if (!rows || !rows.length) return alert('No hay datos para exportar.');
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.text('Liquidación Semanal por Chofer - Aqua Vita', 14, 18);
+    doc.setFontSize(10);
+    doc.text(`Periodo: ${desde} al ${hasta}`, 14, 25);
+    doc.autoTable({
+        startY: 31,
+        head: [['Chofer', 'Ent.', 'Vendido', 'Efec.', 'QR/Transf', 'Créd.', 'Abonos', 'Gastos', 'Comis.', 'A Rendir']],
+        body: [
+            ...rows.map(r => [
+                r.nombre, r.entregas, fmtBs(r.ventas), fmtBs(r.efectivo),
+                fmtBs(r.qr + r.transferencia), fmtBs(r.credito),
+                fmtBs(r.abonosEfectivo), fmtBs(r.gastosEfectivo),
+                fmtBs(r.comision), fmtBs(r.efectivoRendir)
+            ]),
+            ['TOTAL', totales.entregas, fmtBs(totales.ventas), fmtBs(totales.efectivo),
+             fmtBs(totales.qr + totales.transferencia), fmtBs(totales.credito),
+             fmtBs(totales.abonosEfectivo), fmtBs(totales.gastosEfectivo),
+             fmtBs(totales.comision), fmtBs(totales.efectivoRendir)]
+        ],
+        theme: 'grid',
+        headStyles: { fillColor: [2, 132, 199] },
+        styles: { fontSize: 7.5 }
+    });
+    doc.save(`Liquidacion_${desde}_a_${hasta}.pdf`);
 }
 
 // ============================================
@@ -4784,13 +5658,22 @@ async function cargarReportes() {
         document.getElementById('reporte-top-productos-tbody').innerHTML = top.length ? top.map(n => `
             <tr><td>${esc(n)}</td><td>${productosVendidos[n].cantidad}</td><td>${fmtBs(productosVendidos[n].ingreso)}</td></tr>`).join('') : '<tr><td colspan="3" class="loading-text">Sin ventas.</td></tr>';
 
-        // Cargado y stock actual reales por flota (solo botellones de agua)
+        // Cargado y stock actual reales por flota (solo botellones de agua, acumulado de rutas activas)
         const rutasActivas = flotaGlobalTodas.filter(f => f.estado === 'ruta');
         const stockAguaPorFlota = {};
+        let entregasRutasActivas = [];
         if (rutasActivas.length) {
-            const { data: stockFlota } = await supabaseClient.from('flota_stock')
-                .select('flota_id, cantidad_inicial, cantidad_actual, productos(requiere_envase)')
-                .in('flota_id', rutasActivas.map(f => f.id));
+            const minCreated = rutasActivas.reduce((m, f) => (!m || new Date(f.created_at) < new Date(m) ? f.created_at : m), null);
+            const [{ data: stockFlota }, { data: entActivas }] = await Promise.all([
+                supabaseClient.from('flota_stock')
+                    .select('flota_id, cantidad_inicial, cantidad_actual, productos(requiere_envase)')
+                    .in('flota_id', rutasActivas.map(f => f.id)),
+                supabaseClient.from('entregas')
+                    .select('flota_id, estado, vacios_devueltos, created_at, entregas_detalles(cantidad, productos(requiere_envase))')
+                    .in('flota_id', rutasActivas.map(f => f.id))
+                    .gte('created_at', minCreated)
+            ]);
+            entregasRutasActivas = entActivas || [];
             (stockFlota || []).forEach(s => {
                 if (!s.productos?.requiere_envase) return;
                 if (!stockAguaPorFlota[s.flota_id]) stockAguaPorFlota[s.flota_id] = { cargado: 0, actual: 0 };
@@ -4802,7 +5685,7 @@ async function cargarReportes() {
         const rows = rutasActivas
             .filter(f => stockAguaPorFlota[f.id])
             .map(f => {
-                const ef = entregasDelDia.filter(e => e.flota_id === f.id && e.estado === 'Entregado');
+                const ef = entregasRutasActivas.filter(e => e.flota_id === f.id && e.estado === 'Entregado' && new Date(e.created_at) >= new Date(f.created_at));
                 const entregados = ef.reduce((a,e) => {
                     return a + (e.entregas_detalles || [])
                         .filter(d => d.productos?.requiere_envase)
@@ -4916,20 +5799,23 @@ function exportarReporteDiarioPDF() { exportarEntregasPDF(); }
 
 function exportarIndividualPDF() {
     const doc = new jsPDF();
-    const entregasFlota = entregasDelDia.filter(e => e.flota_id === currentFleetId && e.estado === 'Entregado');
-    const totalIngresos = entregasFlota.reduce((a,e) => a + Number(e.total), 0);
-    const comision = reporteComisionesGlobal[currentFleetId] || 0;
+    const s = currentFleetStats;
+    const totalIngresos = s ? s.incomeAcum : entregasDelDia.filter(e => e.flota_id === currentFleetId && e.estado === 'Entregado').reduce((a,e) => a + Number(e.total), 0);
+    const comision = s ? s.comisionAcum : (reporteComisionesGlobal[currentFleetId] || 0);
     doc.setFontSize(18);
     doc.text('Reporte de Ruta - Aqua Vita', 14, 20);
+    doc.setFontSize(11);
     doc.text(`Unidad: ${currentFleetName}`, 14, 28);
-    doc.autoTable({ startY: 35, head: [['Concepto','Valor']], body: [['Ingresos', fmtBs(totalIngresos)], ['Comisión', fmtBs(comision)], ['Neto', fmtBs(totalIngresos - comision)]], theme: 'grid', headStyles: { fillColor: [2,132,199] } });
+    if (s?.desdeISO) doc.text(`Desde: ${formatDate(s.desdeISO)}`, 14, 34);
+    doc.autoTable({ startY: s?.desdeISO ? 40 : 35, head: [['Concepto','Valor']], body: [['Ingresos', fmtBs(totalIngresos)], ['Comisión', fmtBs(comision)], ['Neto', fmtBs(totalIngresos - comision)]], theme: 'grid', headStyles: { fillColor: [2,132,199] } });
     doc.save(`Reporte_${currentFleetName.replace(/ /g,'_')}.pdf`);
 }
 
 function sendWhatsAppReport() {
-    const entregasFlota = entregasDelDia.filter(e => e.flota_id === currentFleetId && e.estado === 'Entregado');
-    const totalIngresos = entregasFlota.reduce((a,e) => a + Number(e.total), 0);
-    const texto = `*Reporte de Ruta - Aqua Vita*\n🏢 Unidad: ${currentFleetName}\n📅 ${new Date().toLocaleDateString('es-BO')}\n\n💰 Ingresos: ${fmtBs(totalIngresos)}`;
+    const s = currentFleetStats;
+    const totalIngresos = s ? s.incomeAcum : entregasDelDia.filter(e => e.flota_id === currentFleetId && e.estado === 'Entregado').reduce((a,e) => a + Number(e.total), 0);
+    const periodo = s && (s.esMultidia || s.usandoCorte) ? ` (desde ${formatDate(s.desdeISO)})` : '';
+    const texto = `*Reporte de Ruta - Aqua Vita*\n🏢 Unidad: ${currentFleetName}${periodo}\n📅 ${new Date().toLocaleDateString('es-BO')}\n\n💰 Ingresos: ${fmtBs(totalIngresos)}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
 }
 
