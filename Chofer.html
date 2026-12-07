@@ -7718,7 +7718,7 @@ document.addEventListener('DOMContentLoaded',async()=>{aqSetup();try{aqBioSetup(
 
 </script>
 
-<div id="aqGate" style="position:fixed;inset:0;z-index:2147483647;background:#075985;display:grid;place-items:center"><form id="aqLogin" style="background:white;color:#123;padding:28px;border-radius:16px;width:min(90vw,380px)"><h2>AquaPanel</h2><label>Usuario o correo<input id="aqUser" required autocomplete="username" style="display:block;width:100%;margin:10px 0"></label><label>Contraseña<input id="aqPass" type="password" required autocomplete="current-password" style="display:block;width:100%;margin:10px 0"></label><button>Ingresar</button><button type="button" id="aqBioLogin" hidden><i class="fa-solid fa-fingerprint" aria-hidden="true"></i> Ingresar rápido con huella</button><p class="aq-bio-help" id="aqBioHelp">Primera vez en este dispositivo: ingresa con tu usuario y contraseña y luego registra tu huella en <strong>Biometría / Huella</strong>.</p><p id="aqBioSupport" role="status"></p><p id="aqError" role="alert"></p></form></div>
+<div id="aqGate" style="position:fixed;inset:0;z-index:2147483647;background:#075985;display:grid;place-items:center"><form id="aqLogin" style="background:white;color:#123;padding:28px;border-radius:16px;width:min(90vw,380px)"><h2>AquaPanel</h2><label>Usuario o correo<input id="aqUser" required autocomplete="username" style="display:block;width:100%;margin:10px 0"></label><label>Contraseña<input id="aqPass" type="password" required autocomplete="current-password" style="display:block;width:100%;margin:10px 0"></label><button>Ingresar</button><select id="aqBioAccountSelect" hidden style="display:block;width:100%;margin:10px 0 0"></select><button type="button" id="aqBioLogin" hidden><i class="fa-solid fa-fingerprint" aria-hidden="true"></i> Ingresar rápido con huella</button><p class="aq-bio-help" id="aqBioHelp">Primera vez en este dispositivo: ingresa con tu usuario y contraseña y luego registra tu huella en <strong>Biometría / Huella</strong>.</p><p id="aqBioSupport" role="status"></p><p id="aqError" role="alert"></p></form></div>
 
 <dialog id="aqDialog" aria-labelledby="aqTitle"><button id="aqClose" type="button" style="float:right">Cerrar</button><h2 id="aqTitle">Administradores</h2><p class="aq-sub">Gestión de cuentas y permisos · Propietario</p><section class="aq-directory"><h3>Directorio de administradores</h3><p id="aqTotal"></p><div id="aqDirectory"></div><button type="button" onclick="aqList().catch(e=>aqNotice(e.message,true))">Actualizar lista</button> <button type="button" onclick="aq('aqSelect').value='';aqFill();aq('aqForm').scrollIntoView()">Nuevo administrador</button></section><p id="aqMessage" role="status" aria-live="polite"></p><label for="aqSelect">Seleccionar administrador</label><select id="aqSelect"><option value="">Nuevo administrador</option></select><form id="aqForm"><div class="aq-fields"><label>Nombre completo<input id="aqName" required placeholder="Nombre y apellidos"></label><label>Usuario<input id="aqAlias" required pattern="[a-z0-9_]{2,40}" placeholder="Primer nombre"></label><label>Contraseña<input id="aqPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres"></label><div class="aq-photo"><img id="aqImage" width="76" alt="Fotografía de perfil" hidden><label>Fotografía de perfil<input id="aqPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WEBP · hasta 5 MB</small></label></div></div><label class="aq-active"><input id="aqActive" type="checkbox" checked> Cuenta activa</label><h3>Permisos por módulo</h3><p class="aq-sub" id="aqCount" aria-live="polite">Selecciona las funciones autorizadas.</p><p class="aq-sub" style="margin-top:-10px;">Tip: para los 2 turnos de despacho crea 2 cuentas (ej. <code>despachador_manana</code> y <code>despachador_tarde</code>) con el perfil <strong>Despachador</strong>.</p><div class="aq-actions"><button type="button" id="aqPresetDespachador">Perfil: Despachador (Mañana/Tarde)</button><button type="button" id="aqPresetReportes">Perfil: Admin Reportes</button><button type="button" id="aqAll">Activar todos</button><button type="button" id="aqNone">Desactivar todos</button></div><div id="aqPerms"></div><button id="aqSave">Crear usuario administrador</button></form></dialog><dialog id="aqConfirm" class="aq-extra"><h2 id="aqConfirmTitle"></h2><p id="aqConfirmText"></p><form method="dialog"><button value="cancel">Cancelar</button> <button value="yes">Confirmar</button></form></dialog><dialog id="aqHistory" class="aq-extra"><h2 id="aqHistoryTitle"></h2><p>Últimos 100 registros disponibles. La auditoría de operaciones antiguas aún no está integrada completamente.</p><div id="aqHistoryRows"></div><form method="dialog"><button>Cerrar</button></form></dialog>
 <script>
@@ -8090,54 +8090,86 @@ function aqAbrirImpresionReporte(titulo, subtitulo, metricsHtml, bodyHtml) {
     window.aqCargarReporteCamionetas = cargarReporteCamionetas;
 })();
 </script>
-<dialog id="aqBioDialog" class="aq-extra" style="width:min(92vw,460px);max-height:85vh;overflow:auto;padding:20px;border:1px solid #cbd5e1;border-radius:16px"><h2>Acceso rápido con huella</h2><p>La huella sirve solo para volver a ingresar más rápido en este dispositivo después de iniciar sesión con tu usuario y contraseña. Confirma tu contraseña actual para registrar o revocar una huella.</p><div id="aqBioDiag" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:12px;line-height:1.55;margin:10px 0"></div><label>Contraseña actual <input id="aqBioPassword" type="password" autocomplete="current-password" style="width:100%"></label><button type="button" id="aqBioRegister">Registrar huella en este dispositivo</button> <button type="button" id="aqBioDiagnose">Diagnosticar</button><div id="aqBioDevices"></div><p id="aqBioStatus" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="aqBioDialog" class="aq-extra" style="width:min(92vw,460px);max-height:85vh;overflow:auto;padding:20px;border:1px solid #cbd5e1;border-radius:16px"><h2>Acceso rápido con huella</h2><p>La huella funciona directo en este dispositivo y navegador (sin servidor externo) para volver a ingresar rápido después de haber entrado con tu usuario y contraseña.</p><div id="aqBioDiag" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:12px;line-height:1.55;margin:10px 0"></div><label>Contraseña actual <input id="aqBioPassword" type="password" autocomplete="current-password" placeholder="Confirma tu contraseña" style="width:100%"></label><button type="button" id="aqBioRegister"><i class="fa-solid fa-fingerprint"></i> Registrar huella en este dispositivo</button> <button type="button" id="aqBioDiagnose">Diagnosticar</button><div id="aqBioDevices" style="margin-top:12px;"></div><p id="aqBioStatus" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
 <script>
 function aqBioSetup(){
- // ===== CONFIGURACIÓN DE ORÍGENES =====
- // Edita esta lista si publicas AquaPanel en otro dominio.
- // Debe coincidir con la lista de orígenes permitidos de la Edge Function aquapanel-biometria.
- const ALLOWED_ORIGINS=Array.isArray(window.AQ_BIO_ORIGINS)&&window.AQ_BIO_ORIGINS.length?window.AQ_BIO_ORIGINS:['https://apppasteleriavzla.github.io',location.origin];
- const BIO_LOCAL_KEY='aq_bio_device_info_v1';
- const login=aq('aqBioLogin'),manage=aq('aqBioManage'),dialog=aq('aqBioDialog'),status=aq('aqBioStatus'),password=aq('aqBioPassword'),bioHelp=aq('aqBioHelp');
+ const BIO_STORE_KEY='aq_bio_local_profiles_v1';
+ const login=aq('aqBioLogin'),manage=aq('aqBioManage'),dialog=aq('aqBioDialog'),status=aq('aqBioStatus'),password=aq('aqBioPassword'),bioHelp=aq('aqBioHelp'),acctSelect=aq('aqBioAccountSelect');
  aq('aqBioHome').onclick=()=>manage.click();
-
- function leerBioLocal(){
-  try{
-   const raw=localStorage.getItem(BIO_LOCAL_KEY);
-   const obj=raw?JSON.parse(raw):null;
-   return obj&&obj.registrado?obj:null;
-  }catch(_){return null;}
- }
- function guardarBioLocal(){
-  try{
-   localStorage.setItem(BIO_LOCAL_KEY,JSON.stringify({
-    registrado:true,
-    usuario:aqProfile?.usuario||'',
-    nombre:aqProfile?.nombre||'',
-    fecha:new Date().toISOString()
-   }));
-  }catch(_){}
-  actualizarUiLoginHuella();
- }
- function limpiarBioLocal(){
-  try{localStorage.removeItem(BIO_LOCAL_KEY);}catch(_){}
-  actualizarUiLoginHuella();
- }
 
  const isFile=location.protocol==='file:';
  const isLocal=['localhost','127.0.0.1'].includes(location.hostname);
  const secure=window.isSecureContext&&(location.protocol==='https:'||(location.protocol==='http:'&&isLocal));
- const webauthn=!!window.PublicKeyCredential;
- const originAllowed=ALLOWED_ORIGINS.includes(location.origin);
- const supported=!isFile&&secure&&webauthn;
+ const webauthn=!!(window.PublicKeyCredential&&navigator.credentials);
+ const hasCrypto=!!(window.crypto&&window.crypto.subtle);
+ const supported=!isFile&&secure&&webauthn&&hasCrypto;
+
+ function toB64Url(buf){
+  const bytes=buf instanceof Uint8Array?buf:new Uint8Array(buf);
+  let bin='';
+  for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ }
+ function fromB64Url(str){
+  const pad=str.length%4?'='.repeat(4-(str.length%4)):'';
+  const b64=str.replace(/-/g,'+').replace(/_/g,'/')+pad;
+  const bin=atob(b64);
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes;
+ }
+
+ function leerPerfiles(){
+  try{
+   const raw=localStorage.getItem(BIO_STORE_KEY);
+   const arr=raw?JSON.parse(raw):[];
+   return Array.isArray(arr)?arr.filter(x=>x&&x.credIdB64&&x.email&&x.cipherB64&&x.ivB64&&x.keyJwk):[];
+  }catch(_){return [];}
+ }
+ function guardarPerfiles(arr){
+  try{localStorage.setItem(BIO_STORE_KEY,JSON.stringify(arr));}catch(_){}
+  actualizarUiLoginHuella();
+ }
+
+ async function cifrarCredenciales(email,pwd){
+  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const plain=new TextEncoder().encode(JSON.stringify({email,password:pwd}));
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+  const keyJwk=await crypto.subtle.exportKey('jwk',key);
+  return {keyJwk,ivB64:toB64Url(iv),cipherB64:toB64Url(cipher)};
+ }
+
+ async function descifrarCredenciales(perfil){
+  const key=await crypto.subtle.importKey('jwk',perfil.keyJwk,{name:'AES-GCM'},false,['decrypt']);
+  const iv=fromB64Url(perfil.ivB64);
+  const cipher=fromB64Url(perfil.cipherB64);
+  const plainBuf=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+ }
 
  function actualizarUiLoginHuella(){
-  const info=leerBioLocal();
-  const puedeRapido=supported&&!!info;
+  const perfiles=leerPerfiles();
+  const puedeRapido=supported&&perfiles.length>0;
   login.hidden=!puedeRapido;
   login.disabled=!puedeRapido;
+  if(acctSelect){
+   if(puedeRapido&&perfiles.length>1){
+    const prev=acctSelect.value;
+    acctSelect.replaceChildren();
+    for(const p of perfiles){
+     const opt=new Option((p.nombre||p.usuario||p.email)+(p.usuario?` (@${p.usuario})`:''),p.credIdB64);
+     acctSelect.add(opt);
+    }
+    if([...acctSelect.options].some(o=>o.value===prev))acctSelect.value=prev;
+    acctSelect.hidden=false;
+   }else{
+    acctSelect.hidden=true;
+   }
+  }
   if(puedeRapido){
-   const etiqueta=info.usuario?` (@${info.usuario})`:'';
+   const u=perfiles[0];
+   const etiqueta=perfiles.length===1&&(u.usuario||u.nombre)?` (@${u.usuario||u.nombre})`:'';
    login.innerHTML='<i class="fa-solid fa-fingerprint" aria-hidden="true"></i> Ingresar rápido con huella'+esc(etiqueta);
    if(bioHelp)bioHelp.innerHTML='Huella registrada en este dispositivo. Toca el botón para entrar rápido o usa usuario y contraseña arriba.';
   }else if(bioHelp){
@@ -8145,41 +8177,7 @@ function aqBioSetup(){
   }
  }
 
- let busy=false,lib;
- async function library(){
-  if(lib)return lib;
-  try{lib=await import('https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13.1.0/+esm');}
-  catch(e){throw Error('No se pudo cargar la librería WebAuthn. Revisa tu conexión a internet o el bloqueador de anuncios.');}
-  return lib;
- }
-
- async function call(body,privateCall=false){
-  const headers={'Content-Type':'application/json','apikey':supabaseKey};
-  if(privateCall){
-   const {data,error}=await supabaseClient.auth.getSession();
-   if(error||!data.session)throw Error('Inicia sesión nuevamente con tu contraseña.');
-   headers.Authorization='Bearer '+data.session.access_token;
-  }else{
-   headers.Authorization='Bearer '+supabaseKey;
-  }
-  let r;
-  try{
-   r=await fetch(supabaseUrl+'/functions/v1/aquapanel-biometria',{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});
-  }catch(e){
-   throw Error('El servidor bloqueó la petición. Probablemente este origen no está autorizado (CORS).');
-  }
-  const text=await r.text();
-  let d;
-  try{d=JSON.parse(text);}
-  catch(_){throw Error('El servidor biométrico respondió con formato inesperado (HTTP '+r.status+'). Verifica que la función aquapanel-biometria esté desplegada.');}
-  if(!r.ok||!d.success){
-   const msg=d.error||d.message||'Servidor biométrico no disponible (HTTP '+r.status+').';
-   if(/origen/i.test(msg))throw Error(msg+'. Agrega este dominio ('+location.origin+') a la lista de orígenes permitidos de la Edge Function aquapanel-biometria.');
-   throw Error(msg);
-  }
-  return d;
- }
-
+ let busy=false;
  async function run(fn,out){
   if(busy)return;
   busy=true;
@@ -8188,10 +8186,10 @@ function aqBioSetup(){
   try{await fn();}
   catch(e){
    let msg=e&&e.message?e.message:String(e);
-   if(e&&e.name==='NotAllowedError')msg='Operación cancelada o vencida. Vuelve a intentarlo.';
-   else if(e&&e.name==='SecurityError')msg='El dominio no coincide con el configurado en el servidor (RP ID). Verifica el origen autorizado.';
-   else if(e&&e.name==='NotSupportedError')msg='Este dispositivo o navegador no tiene un autenticador compatible (huella, rostro o PIN).';
-   else if(e&&e.name==='InvalidStateError')msg='Esta credencial ya está registrada en este dispositivo. Puedes revocarla y registrarla de nuevo.';
+   if(e&&e.name==='NotAllowedError')msg='Operación cancelada o tiempo agotado. Vuelve a intentarlo.';
+   else if(e&&e.name==='SecurityError')msg='El navegador bloqueó WebAuthn por dominio/seguridad. Abre la app desde su URL https://.';
+   else if(e&&e.name==='NotSupportedError')msg='Este dispositivo o navegador no tiene un autenticador biométrico compatible (huella, rostro o PIN).';
+   else if(e&&e.name==='InvalidStateError')msg='Ya existe una huella registrada aquí. Revócala abajo y regístrala de nuevo.';
    out.textContent=msg;
   }finally{
    busy=false;
@@ -8202,32 +8200,28 @@ function aqBioSetup(){
   }
  }
 
- async function list(){
-  const d=await call({accion:'listar_dispositivos'},true);
+ function list(){
+  const perfiles=leerPerfiles();
   const root=aq('aqBioDevices');root.replaceChildren();
-  const dispositivos=d.dispositivos||[];
-  for(const item of dispositivos){
-   const row=document.createElement('p'),name=document.createElement('span'),b=document.createElement('button');
-   name.textContent=item.dispositivo+' ';
-   b.type='button';b.textContent='Revocar';
-   b.onclick=()=>run(async()=>{
-    if(!password.value)throw Error('Confirma tu contraseña');
-    if(!confirm('¿Revocar esta credencial?'))return;
-    await call({accion:'eliminar_dispositivo',id:item.id,password:password.value},true);
-    await list();
-    status.textContent='Credencial revocada.';
-   },status);
-   row.append(name,b);root.append(row);
+  if(!perfiles.length){
+   root.textContent='No hay huellas registradas en este navegador.';
+   return;
   }
-  if(!dispositivos.length){
-   root.textContent='No hay credenciales registradas en esta cuenta.';
-   limpiarBioLocal();
-  }else if(supported&&!leerBioLocal()){
-   const enableBtn=document.createElement('button');
-   enableBtn.type='button';
-   enableBtn.textContent='Habilitar acceso rápido con huella en este navegador';
-   enableBtn.onclick=()=>{guardarBioLocal();status.textContent='Acceso rápido con huella habilitado para este dispositivo.';};
-   root.append(enableBtn);
+  for(const item of perfiles){
+   const row=document.createElement('p');
+   row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;';
+   const name=document.createElement('span');
+   name.textContent=`${item.usuario?'@'+item.usuario+' · ':''}${item.dispositivo||'Dispositivo'}`;
+   const b=document.createElement('button');
+   b.type='button';b.textContent='Quitar';
+   b.onclick=()=>{
+    if(!confirm('¿Quitar el acceso rápido con huella de '+(item.usuario||item.email)+' en este dispositivo?'))return;
+    const restantes=leerPerfiles().filter(x=>x.credIdB64!==item.credIdB64);
+    guardarPerfiles(restantes);
+    list();
+    status.textContent='Huella quitada de este dispositivo.';
+   };
+   row.append(name,b);root.append(row);
   }
  }
 
@@ -8236,22 +8230,14 @@ function aqBioSetup(){
   if(!root)return;
   root.replaceChildren();
   const add=(k,v)=>{const p=document.createElement('div'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v));root.append(p);};
+  add('Modo','Frontend local (sin Edge Function)');
   add('Origen actual',location.origin||'(vacío)');
-  add('Protocolo',location.protocol);
   add('Contexto seguro',window.isSecureContext?'sí':'no');
-  add('WebAuthn',window.PublicKeyCredential?'disponible':'no disponible');
+  add('WebAuthn',webauthn?'disponible':'no disponible');
   let uv='no se pudo consultar';
   try{uv=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()?'sí (huella/rostro/PIN)':'no';}catch(_){}
-  add('Autenticador del dispositivo',uv);
-  add('Huella en este navegador',leerBioLocal()?'registrada':'aún no registrada');
-  let server='sin probar';
-  try{
-   const r=await fetch(supabaseUrl+'/functions/v1/aquapanel-biometria',{method:'POST',headers:{'Content-Type':'application/json','apikey':supabaseKey,'Authorization':'Bearer '+supabaseKey},body:JSON.stringify({accion:'listar_dispositivos'}),cache:'no-store'});
-   const t=await r.text();
-   server='HTTP '+r.status+(t?' · '+t.slice(0,160):'');
-  }catch(e){server='error de red/CORS: el servidor no acepta este origen.';}
-  add('Servidor biométrico',server);
-  add('Qué hacer','Si el servidor responde "Origen no autorizado", agrega '+location.origin+' a la lista de la Edge Function aquapanel-biometria y vuelve a desplegarla.');
+  add('Sensor del dispositivo',uv);
+  add('Huellas en este navegador',String(leerPerfiles().length));
  }
 
  if(aq('aqBioDiagnose'))aq('aqBioDiagnose').onclick=()=>diagnose();
@@ -8260,44 +8246,105 @@ function aqBioSetup(){
  let supportMessage;
  if(isFile)supportMessage='El archivo se está abriendo localmente. La huella solo funciona desde una URL https:// publicada.';
  else if(!secure)supportMessage='La huella requiere una conexión https:// (o localhost durante las pruebas).';
- else if(!webauthn)supportMessage='Este navegador no soporta WebAuthn. Usa Chrome, Edge, Safari o Firefox actualizado, fuera del navegador integrado de WhatsApp o Instagram.';
- else supportMessage='Este origen no está autorizado por el panel.';
+ else if(!webauthn||!hasCrypto)supportMessage='Este navegador no soporta biometría local. Usa Chrome, Edge, Safari o Firefox actualizado, fuera del navegador integrado de WhatsApp o Instagram.';
  aq('aqBioSupport').textContent=supported
-  ?(leerBioLocal()?'Acceso rápido con huella listo en este navegador.':'Acceso biométrico compatible. Registra tu huella después de iniciar sesión.')
+  ?(leerPerfiles().length?'Acceso rápido con huella listo en este navegador.':'Acceso biométrico compatible. Registra tu huella después de iniciar sesión.')
   :supportMessage;
  actualizarUiLoginHuella();
 
  if(!supported){
   login.onclick=()=>{aq('aqError').textContent=supportMessage;};
-  manage.onclick=()=>{dialog.showModal();status.textContent=supportMessage;aq('aqBioRegister').disabled=true;diagnose();};
+  manage.onclick=()=>{dialog.showModal();status.textContent=supportMessage;aq('aqBioRegister').disabled=true;diagnose();list();};
   return;
  }
 
  login.onclick=()=>run(async()=>{
-  if(!leerBioLocal())throw Error('Primero ingresa con usuario y contraseña y registra tu huella.');
-  const w=await library();
-  const d=await call({accion:'iniciar_acceso'});
-  const credential=await w.startAuthentication({optionsJSON:d.options});
-  const r=await call({accion:'verificar_acceso',desafio_id:d.desafio_id,credential});
-  if(!r.sesion_emitida||!r.session?.access_token||!r.session?.refresh_token)throw Error('El servidor no emitió una sesión');
-  const {error}=await supabaseClient.auth.setSession({access_token:r.session.access_token,refresh_token:r.session.refresh_token});
-  if(error)throw error;
+  const perfiles=leerPerfiles();
+  if(!perfiles.length)throw Error('Primero ingresa con usuario y contraseña y registra tu huella.');
+  const elegidoId=perfiles.length>1&&acctSelect?acctSelect.value:perfiles[0].credIdB64;
+  const perfil=perfiles.find(p=>p.credIdB64===elegidoId)||perfiles[0];
+
+  const challenge=crypto.getRandomValues(new Uint8Array(32));
+  const assertion=await navigator.credentials.get({
+   publicKey:{
+    challenge,
+    rpId:location.hostname,
+    allowCredentials:[{id:fromB64Url(perfil.credIdB64),type:'public-key'}],
+    userVerification:'required',
+    timeout:60000
+   }
+  });
+  if(!assertion)throw Error('No se completó la verificación con huella.');
+
+  const creds=await descifrarCredenciales(perfil);
+  const {error}=await supabaseClient.auth.signInWithPassword({email:creds.email,password:creds.password});
+  if(error){
+   if(/invalid login/i.test(error.message||'')){
+    guardarPerfiles(leerPerfiles().filter(p=>p.credIdB64!==perfil.credIdB64));
+    throw Error('Tu contraseña cambió o venció. Ingresa con tu nueva contraseña y vuelve a registrar la huella.');
+   }
+   throw error;
+  }
   location.reload();
  },aq('aqError'));
 
- manage.onclick=()=>{dialog.showModal();diagnose();run(async()=>{await list();status.textContent='Dispositivos registrados.';},status);};
+ manage.onclick=()=>{dialog.showModal();diagnose();list();status.textContent='Ingresa tu contraseña actual para registrar o actualizar tu huella.';};
 
  aq('aqBioRegister').onclick=()=>run(async()=>{
-  if(!password.value)throw Error('Confirma tu contraseña actual');
-  const w=await library();
-  const d=await call({accion:'iniciar_registro',password:password.value},true);
-  password.value='';
-  const credential=await w.startRegistration({optionsJSON:d.options});
-  const labelDispositivo=(aqProfile?.usuario?aqProfile.usuario+' · ':'')+(navigator.userAgentData?.platform||navigator.platform||'Dispositivo');
-  await call({accion:'verificar_registro',desafio_id:d.desafio_id,credential,dispositivo:labelDispositivo},true);
-  guardarBioLocal();
-  await list();
-  status.textContent='Huella registrada. La próxima vez podrás ingresar rápido con huella desde este navegador.';
+  const pwd=password.value;
+  if(!pwd)throw Error('Confirma tu contraseña actual');
+
+  const {data:sessData,error:sessErr}=await supabaseClient.auth.getSession();
+  const email=sessData?.session?.user?.email;
+  if(sessErr||!email)throw Error('Tu sesión no está activa. Inicia sesión nuevamente con usuario y contraseña.');
+
+  let uvOk=true;
+  try{uvOk=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();}catch(_){}
+  if(!uvOk)throw Error('Este dispositivo no tiene huella, rostro o PIN de desbloqueo activado.');
+
+  const {error:authErr}=await supabaseClient.auth.signInWithPassword({email,password:pwd});
+  if(authErr)throw Error('Contraseña incorrecta. Verifica tu contraseña actual.');
+
+  const challenge=crypto.getRandomValues(new Uint8Array(32));
+  const userIdBytes=new TextEncoder().encode(sessData.session.user.id||email).slice(0,64);
+  const cred=await navigator.credentials.create({
+   publicKey:{
+    challenge,
+    rp:{name:'Aqua Vita - AquaPanel',id:location.hostname},
+    user:{
+     id:userIdBytes,
+     name:email,
+     displayName:aqProfile?.nombre||aqProfile?.usuario||email
+    },
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{
+     authenticatorAttachment:'platform',
+     userVerification:'required',
+     residentKey:'preferred'
+    },
+    timeout:60000,
+    attestation:'none'
+   }
+  });
+  if(!cred)throw Error('No se pudo crear la huella en este dispositivo.');
+
+  const cifrado=await cifrarCredenciales(email,pwd);
+  const dispositivo=(navigator.userAgentData?.platform||navigator.platform||'Dispositivo');
+  const nuevoPerfil={
+   credIdB64:toB64Url(cred.rawId),
+   email,
+   usuario:aqProfile?.usuario||'',
+   nombre:aqProfile?.nombre||'',
+   dispositivo,
+   ...cifrado,
+   createdAt:new Date().toISOString()
+  };
+
+  const restantes=leerPerfiles().filter(p=>p.email!==email);
+  restantes.unshift(nuevoPerfil);
+  guardarPerfiles(restantes);
+  list();
+  status.textContent='Huella registrada correctamente. La próxima vez podrás ingresar rápido con tu huella.';
  },status);
 
  dialog.addEventListener('close',()=>{password.value='';});
