@@ -1286,7 +1286,66 @@ main,.screen,.form-card,.kpi-card{min-width:0}main img{max-width:100%}.aq-histor
     </div>
 
     <!-- REPORTES -->
-    <div id="screen-reportes" class="screen"><section class="form-card aq-history" id="aqHistorical"><h2>Reportes históricos</h2><div class="aq-history-controls"><label>Período<select id="aqPeriod"><option value="day">Día</option><option value="month">Mes</option><option value="year">Año</option></select></label><label>Fecha de referencia<input type="date" id="aqDate"></label><button class="btn-outline" id="aqLoadHistory">Consultar</button><button class="btn-outline" id="aqHistoryPDF" disabled>PDF</button><button class="btn-outline" id="aqHistoryExcel" disabled>Excel</button></div><p id="aqHistoryStatus" role="status">Selecciona una fecha para consultar.</p><div id="aqHistoryMetrics" class="aq-history-metrics"></div><div class="table-container"><table class="data-table"><thead><tr><th>Fecha Bolivia</th><th>Entregas</th><th>Ventas Bs</th><th>Cobro directo Bs</th><th>Crédito Bs</th><th>Comisión Bs</th></tr></thead><tbody id="aqReportRows"></tbody></table></div></section>
+    <div id="screen-reportes" class="screen">
+        <section class="form-card aq-history" id="aqHistorical">
+            <h2>Reportes históricos generales</h2>
+            <div class="aq-history-controls">
+                <label>Período<select id="aqPeriod"><option value="day">Día</option><option value="week">Semana (Lun–Dom)</option><option value="month">Mes</option><option value="year">Año</option></select></label>
+                <label>Fecha de referencia<input type="date" id="aqDate"></label>
+                <button class="btn-outline" id="aqLoadHistory">Consultar</button>
+                <button class="btn-outline" id="aqHistoryPrint" disabled><i class="fa-solid fa-print"></i> Imprimir</button>
+                <button class="btn-outline" id="aqHistoryPDF" disabled>PDF</button>
+                <button class="btn-outline" id="aqHistoryExcel" disabled>Excel</button>
+            </div>
+            <p id="aqHistoryStatus" role="status">Selecciona una fecha para consultar.</p>
+            <div id="aqHistoryMetrics" class="aq-history-metrics"></div>
+            <div class="table-container"><table class="data-table"><thead><tr><th>Fecha Bolivia</th><th>Entregas</th><th>Ventas Bs</th><th>Cobro directo Bs</th><th>Crédito Bs</th><th>Comisión Bs</th></tr></thead><tbody id="aqReportRows"></tbody></table></div>
+        </section>
+
+        <section class="form-card aq-history" id="camionetasReportCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <h2 style="margin:0;"><i class="fa-solid fa-truck-fast" style="color:var(--primary);"></i> Reporte de Ventas por Camioneta</h2>
+                <span class="section-badge">Diario · Semanal · Mensual</span>
+            </div>
+            <div class="aq-history-controls">
+                <label>Período
+                    <select id="camRepPeriod">
+                        <option value="day">Diario (un día)</option>
+                        <option value="week" selected>Semanal (Lun–Dom)</option>
+                        <option value="month">Mensual (mes completo)</option>
+                        <option value="range">Rango personalizado</option>
+                    </select>
+                </label>
+                <label id="camRepDateWrap">Fecha de referencia<input type="date" id="camRepDate"></label>
+                <label id="camRepDesdeWrap" style="display:none;">Desde<input type="date" id="camRepDesde"></label>
+                <label id="camRepHastaWrap" style="display:none;">Hasta<input type="date" id="camRepHasta"></label>
+                <label>Camioneta / Chofer
+                    <select id="camRepChofer"><option value="TODOS">Todas las camionetas</option></select>
+                </label>
+                <button type="button" class="btn-outline" id="camRepLoad"><i class="fa-solid fa-magnifying-glass"></i> Consultar</button>
+                <button type="button" class="btn-outline" id="camRepPrint" disabled><i class="fa-solid fa-print"></i> Imprimir</button>
+                <button type="button" class="btn-outline" id="camRepPDF" disabled><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                <button type="button" class="btn-outline btn-export" id="camRepExcel" disabled><i class="fa-solid fa-file-excel"></i> Excel</button>
+            </div>
+            <p id="camRepStatus" role="status" style="margin-top:8px;font-size:12px;color:#64748b;">Selecciona el período y presiona Consultar.</p>
+            <div id="camRepMetrics" class="aq-history-metrics"></div>
+
+            <h3 style="font-size:0.86rem;font-weight:800;margin:14px 0 8px;color:var(--primary-dark);"><i class="fa-solid fa-ranking-star"></i> Resumen por Camioneta / Chofer</h3>
+            <div class="table-container" style="margin-bottom:14px;">
+                <table class="data-table">
+                    <thead><tr><th>Camioneta / Chofer</th><th>Días</th><th>Ent.</th><th>Unid.</th><th>Efectivo</th><th>QR</th><th>Transf.</th><th>Crédito</th><th>Total Bs</th><th>Comisión</th><th>Neto</th><th>Vacíos</th></tr></thead>
+                    <tbody id="camRepResumenRows"><tr><td colspan="12" class="loading-text">Presiona Consultar para ver datos.</td></tr></tbody>
+                </table>
+            </div>
+
+            <h3 style="font-size:0.86rem;font-weight:800;margin:14px 0 8px;color:var(--primary-dark);"><i class="fa-solid fa-calendar-days"></i> Detalle Día por Día (por Camioneta)</h3>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead><tr><th>Fecha Bolivia</th><th>Camioneta / Chofer</th><th>Ent.</th><th>Unid.</th><th>Efectivo</th><th>QR / Transf.</th><th>Crédito</th><th>Total Bs</th><th>Comisión</th><th>Vacíos</th></tr></thead>
+                    <tbody id="camRepDetalleRows"><tr><td colspan="10" class="loading-text">Presiona Consultar para ver datos.</td></tr></tbody>
+                </table>
+            </div>
+        </section>
         <div class="section-header">
             <h2 class="section-title"><i class="fa-solid fa-chart-bar" style="color: var(--primary);"></i> Reportes</h2>
             <span class="section-badge">Exportación</span>
@@ -2305,10 +2364,23 @@ async function switchScreen(name, el) {
     if (name === 'cajachica') cargarCajaChicaAdmin();
     if (name === 'clientes') { cargarClientesDirectorio(); llenarSelectRutas(); }
     if (name === 'pedidos') { llenarSelectClientesPedido(); cargarPedidos(); }
-    if (name === 'reportes') cargarReportes();
+    if (name === 'reportes') {
+        if (!flotaGlobalTodas.length) await fetchFlota();
+        if (!entregasDelDia.length) await fetchEntregas();
+        cargarReportes();
+        if (typeof window.aqCargarReporteCamionetas === 'function') window.aqCargarReporteCamionetas();
+    }
     if (name === 'rutas') cargarClientesZona();
-    if (name === 'fabrica') { cargarInventarioFabrica(); fetchAsientosContables(); fetchEnvases(); }
-    if (name === 'flota') { fetchFlota(); fetchChoferes(); llenarSelectsProductos(); }
+    if (name === 'fabrica') {
+        if (!productosGlobal.length) await cargarProductos();
+        cargarInventarioFabrica(); fetchAsientosContables(); fetchEnvases();
+    }
+    if (name === 'flota') {
+        if (!productosGlobal.length) await cargarProductos();
+        await fetchFlota();
+        await fetchChoferes();
+        llenarSelectsProductos();
+    }
     if (name === 'entregas') fetchEntregas();
     if (name === 'prestamos') cargarPrestamosAdmin();
 }
@@ -7569,7 +7641,26 @@ async function aqStart(){const p=await aqRpc('rpc_aquapanel_estado_sesion');if(!
 async function aqList(){aqCatalog=aqArray(await aqRpc('rpc_aquapanel_catalogo_permisos'),'permisos');const result=await aqRpc('rpc_aquapanel_listar_administradores');aqAdmins=aqArray(result,'administradores');aq('aqSelect').replaceChildren(new Option('Nuevo administrador',''));for(const u of aqAdmins)aq('aqSelect').add(new Option(u.nombre+' — '+u.usuario,u.id));aqFill();aqRender();}
 function aqFill(){const u=aqAdmins.find(x=>x.id===aq('aqSelect').value);aq('aqName').value=u?.nombre||'';aq('aqAlias').value=u?.usuario||'';aq('aqAlias').readOnly=!!u;aq('aqPassword').value='';aq('aqPassword').required=!u;aq('aqActive').checked=u?.activo??true;aq('aqPhoto').value='';aq('aqImage').hidden=true;if(u?.foto_url)supabaseClient.storage.from('aquapanel-perfiles').createSignedUrl(u.foto_url,60).then(({data})=>{if(data&&aq('aqSelect').value===u.id){aq('aqImage').src=data.signedUrl;aq('aqImage').hidden=false;}});aq('aqSave').textContent=u?'Guardar cambios':'Crear usuario administrador';const root=aq('aqPerms');root.replaceChildren();let group,prev;for(const p of aqCatalog){if(prev!==p.modulo){group=document.createElement('details');group.open=!prev;const legend=document.createElement('summary');legend.textContent=p.modulo;group.append(legend);root.append(group);prev=p.modulo;}const l=document.createElement('label');l.style.display='block';const i=document.createElement('input');i.type='checkbox';i.dataset.codigo=p.codigo;i.checked=!!u?.permisos?.[p.codigo];l.append(i,document.createTextNode(' '+p.nombre));group.append(l);}aqCount();}
 function aqCount(){const all=[...aq('aqPerms').querySelectorAll('input')];aq('aqCount').textContent=`${all.filter(i=>i.checked).length} de ${all.length} permisos autorizados`; }
-function aqSetup(){aq('aqPerms').addEventListener('change',aqCount);aq('aqPhoto').addEventListener('change',()=>{const f=aq('aqPhoto').files[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5242880)return;const r=new FileReader();r.onload=()=>{aq('aqImage').src=r.result;aq('aqImage').hidden=false;};r.readAsDataURL(f);});aq('aqName').oninput=()=>{if(!aq('aqSelect').value)aq('aqAlias').value=aqNorm(aq('aqName').value.split(/\s+/)[0]);};aq('aqSelect').onchange=aqFill;aq('aqAll').onclick=()=>{aq('aqPerms').querySelectorAll('input').forEach(i=>i.checked=true);aqCount();};aq('aqNone').onclick=()=>{aq('aqPerms').querySelectorAll('input').forEach(i=>i.checked=false);aqCount();};aq('aqClose').onclick=()=>aq('aqDialog').close();aq('aqOut').onclick=async()=>{await supabaseClient.auth.signOut();location.reload();};aq('aqManage').onclick=async()=>{aq('aqDialog').showModal();try{await aqList();}catch(e){aq('aqMessage').textContent=e.message;}};aq('aqForm').onsubmit=async e=>{e.preventDefault();const b=aq('aqSave');b.disabled=true;try{const permisos=Object.fromEntries([...aq('aqPerms').querySelectorAll('input')].map(i=>[i.dataset.codigo,i.checked]));let id=aq('aqSelect').value;let u=aqAdmins.find(x=>x.id===id);if(id&&!await aqConfirm('Confirmar edición','¿Guardar los cambios de '+u.nombre+'?'))return;const f=aq('aqPhoto').files[0];if(f&&(f.size>5242880||!['image/jpeg','image/png','image/webp'].includes(f.type)))throw Error('Fotografía inválida');if(!id){const r=await aqEdge({accion:'crear_administrador',nombre:aq('aqName').value,usuario:aq('aqAlias').value,password:aq('aqPassword').value,permisos});id=r.administrador?.id||r.usuario?.id||r.id;if(!id){await aqList();throw Error('El servidor no devolvió el identificador. Comprueba el directorio antes de repetir.');}}else{await aqRpc('rpc_aquapanel_asignar_permisos',{p_usuario_id:id,p_permisos:permisos});if(aq('aqPassword').value)await aqEdge({accion:'cambiar_password',usuario_id:id,password:aq('aqPassword').value});}let foto=u?.foto_url||null;if(f){foto=id+'/'+crypto.randomUUID()+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[f.type]);const {error}=await supabaseClient.storage.from('aquapanel-perfiles').upload(foto,f);if(error)throw error;}await aqRpc('rpc_aquapanel_editar_administrador',{p_usuario_id:id,p_nombre:aq('aqName').value,p_foto_url:foto,p_activo:aq('aqActive').checked});await aqList();aqNotice('Cuenta guardada correctamente. Comprueba el directorio actualizado.');}catch(e){aqNotice('Operación no completada; revisa la lista antes de reintentar: '+e.message,true);try{await aqList();}catch(_){}}finally{b.disabled=false;aq('aqPassword').value='';}};}
+const AQ_PERFIL_DESPACHADOR = [
+    'flota.ver','flota.crear','flota.editar','flota.despachar','flota.recargar','flota.cerrar_ruta',
+    'rutas.ver','rutas.crear','rutas.asignar','choferes.ver',
+    'productos.ver','inventario.ver','inventario.producir','inventario.ajustar','inventario.movimientos',
+    'solicitudes.ver','solicitudes.resolver','pedidos.ver'
+];
+const AQ_PERFIL_REPORTES = [
+    'dashboard.ver','dashboard.ingresos','dashboard.utilidades','dashboard.estadisticas',
+    'ventas.ver','ventas.comisiones','flota.ver','choferes.ver',
+    'clientes.ver','clientes.deudas','clientes.envases',
+    'productos.ver','inventario.ver','inventario.movimientos',
+    'caja.ver','caja_chica.ver','contabilidad.ver','pedidos.ver','prestamos.ver'
+];
+function aqAplicarPlantilla(lista, etiqueta){
+    const set = new Set(lista);
+    aq('aqPerms').querySelectorAll('input').forEach(i => { i.checked = set.has(i.dataset.codigo); });
+    aqCount();
+    aqNotice('Plantilla aplicada: ' + etiqueta + '. Revisa los permisos y guarda la cuenta.');
+}
+function aqSetup(){aq('aqPerms').addEventListener('change',aqCount);aq('aqPhoto').addEventListener('change',()=>{const f=aq('aqPhoto').files[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5242880)return;const r=new FileReader();r.onload=()=>{aq('aqImage').src=r.result;aq('aqImage').hidden=false;};r.readAsDataURL(f);});aq('aqName').oninput=()=>{if(!aq('aqSelect').value)aq('aqAlias').value=aqNorm(aq('aqName').value.split(/\s+/)[0]);};aq('aqSelect').onchange=aqFill;aq('aqAll').onclick=()=>{aq('aqPerms').querySelectorAll('input').forEach(i=>i.checked=true);aqCount();};aq('aqNone').onclick=()=>{aq('aqPerms').querySelectorAll('input').forEach(i=>i.checked=false);aqCount();};if(aq('aqPresetDespachador'))aq('aqPresetDespachador').onclick=()=>aqAplicarPlantilla(AQ_PERFIL_DESPACHADOR,'Despachador (Mañana / Tarde)');if(aq('aqPresetReportes'))aq('aqPresetReportes').onclick=()=>aqAplicarPlantilla(AQ_PERFIL_REPORTES,'Admin Reportes');aq('aqClose').onclick=()=>aq('aqDialog').close();aq('aqOut').onclick=async()=>{await supabaseClient.auth.signOut();location.reload();};aq('aqManage').onclick=async()=>{aq('aqDialog').showModal();try{await aqList();}catch(e){aq('aqMessage').textContent=e.message;}};aq('aqForm').onsubmit=async e=>{e.preventDefault();const b=aq('aqSave');b.disabled=true;try{const permisos=Object.fromEntries([...aq('aqPerms').querySelectorAll('input')].map(i=>[i.dataset.codigo,i.checked]));let id=aq('aqSelect').value;let u=aqAdmins.find(x=>x.id===id);if(id&&!await aqConfirm('Confirmar edición','¿Guardar los cambios de '+u.nombre+'?'))return;const f=aq('aqPhoto').files[0];if(f&&(f.size>5242880||!['image/jpeg','image/png','image/webp'].includes(f.type)))throw Error('Fotografía inválida');if(!id){const r=await aqEdge({accion:'crear_administrador',nombre:aq('aqName').value,usuario:aq('aqAlias').value,password:aq('aqPassword').value,permisos});id=r.administrador?.id||r.usuario?.id||r.id;if(!id){await aqList();throw Error('El servidor no devolvió el identificador. Comprueba el directorio antes de repetir.');}}else{await aqRpc('rpc_aquapanel_asignar_permisos',{p_usuario_id:id,p_permisos:permisos});if(aq('aqPassword').value)await aqEdge({accion:'cambiar_password',usuario_id:id,password:aq('aqPassword').value});}let foto=u?.foto_url||null;if(f){foto=id+'/'+crypto.randomUUID()+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[f.type]);const {error}=await supabaseClient.storage.from('aquapanel-perfiles').upload(foto,f);if(error)throw error;}await aqRpc('rpc_aquapanel_editar_administrador',{p_usuario_id:id,p_nombre:aq('aqName').value,p_foto_url:foto,p_activo:aq('aqActive').checked});await aqList();aqNotice('Cuenta guardada correctamente. Comprueba el directorio actualizado.');}catch(e){aqNotice('Operación no completada; revisa la lista antes de reintentar: '+e.message,true);try{await aqList();}catch(_){}}finally{b.disabled=false;aq('aqPassword').value='';}};}
 
 
 function aqArray(r,k){if(Array.isArray(r))return r;if(Array.isArray(r?.[k]))return r[k];if(Array.isArray(r?.data))return r.data;throw Error('Respuesta inesperada del servidor: '+k);}
@@ -7578,6 +7669,26 @@ function aqConfirm(title,msg){return new Promise(resolve=>{const d=aq('aqConfirm
 function aqButton(t,fn){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;return b;}
 function aqRender(){const root=aq('aqDirectory');root.replaceChildren();aq('aqTotal').textContent=aqAdmins.length+' registrados · '+aqAdmins.filter(u=>u.activo).length+' activos';if(!aqAdmins.length)root.textContent='No hay administradores registrados.';for(const u of aqAdmins){const card=document.createElement('article');card.className='aq-admin-card';const img=document.createElement('div');img.className='aq-avatar';img.textContent=(u.nombre||'?').slice(0,2).toUpperCase();if(u.foto_url)supabaseClient.storage.from('aquapanel-perfiles').createSignedUrl(u.foto_url,120).then(({data})=>{if(data?.signedUrl){const i=document.createElement('img');i.src=data.signedUrl;i.alt='Perfil';img.replaceChildren(i);}});const info=document.createElement('div');const name=document.createElement('strong');name.textContent=u.nombre;const meta=document.createElement('p');meta.textContent='@'+u.usuario+' · '+(u.activo?'Activo':'Inactivo')+' · '+Object.values(u.permisos||{}).filter(v=>v===true).length+'/'+aqCatalog.length+' permisos';info.append(name,meta);const actions=document.createElement('div');actions.className='aq-card-actions';actions.append(aqButton('Editar',()=>{aq('aqSelect').value=u.id;aqFill();aq('aqForm').scrollIntoView({block:'start'});}),aqButton('Movimientos',()=>aqHistory(u)),aqButton(u.activo?'Eliminar acceso':'Reactivar',async()=>{if(!await aqConfirm(u.activo?'Confirmar eliminación de acceso':'Confirmar reactivación',u.activo?'Se desactivará '+u.nombre+'. Se conservará su historial.':'¿Reactivar la cuenta de '+u.nombre+'?'))return;try{if(u.activo)await aqRpc('rpc_aquapanel_desactivar_administrador',{p_usuario_id:u.id});else await aqRpc('rpc_aquapanel_editar_administrador',{p_usuario_id:u.id,p_nombre:u.nombre,p_foto_url:u.foto_url||null,p_activo:true});await aqList();aqNotice('Estado de cuenta actualizado.');}catch(e){aqNotice(e.message,true);}}));card.append(img,info,actions);root.append(card);}}
 async function aqHistory(u){const d=aq('aqHistory');aq('aqHistoryTitle').textContent='Movimientos · '+u.nombre;const root=aq('aqHistoryRows');root.textContent='Consultando registros…';d.showModal();try{const r=await aqRpc('rpc_aquapanel_consultar_auditoria',{p_limite:100,p_usuario_id:u.id,p_modulo:null});const rows=Array.isArray(r)?r:(r?.registros||r?.auditoria||r?.movimientos||r?.data);if(!Array.isArray(rows))throw Error('Formato de auditoría no reconocido');root.replaceChildren();if(!rows.length)root.textContent='No hay movimientos registrados para esta cuenta.';for(const x of rows){const p=document.createElement('p');p.textContent=[x.created_at?new Date(x.created_at).toLocaleString('es-BO'):'',x.modulo,x.accion,x.descripcion].filter(Boolean).join(' · ');root.append(p);}}catch(e){root.textContent='No se pudo consultar: '+e.message;}}
+
+async function aqAdminInit(){
+    const tareas = [fetchConfiguracion()];
+    if (aqCan('productos.ver') || aqCan('flota.ver') || aqCan('flota.despachar') || aqCan('flota.recargar') || aqCan('inventario.ver') || aqCan('dashboard.estadisticas')) {
+        tareas.push(cargarProductos());
+    }
+    if (aqCan('choferes.ver') || aqCan('flota.ver') || aqCan('flota.despachar') || aqCan('dashboard.estadisticas')) {
+        tareas.push(fetchChoferes());
+    }
+    if (aqCan('flota.ver') || aqCan('dashboard.estadisticas') || aqCan('ventas.ver')) {
+        tareas.push(fetchFlota());
+    }
+    if (aqCan('ventas.ver') || aqCan('dashboard.estadisticas') || aqCan('dashboard.ver') || aqCan('flota.ver')) {
+        tareas.push(fetchEntregas());
+    }
+    if (aqCan('clientes.ver')) tareas.push(cargarClientesDirectorio());
+    if (aqCan('pedidos.ver')) tareas.push(cargarPedidos());
+    await Promise.allSettled(tareas);
+    suscribirRealtime();
+}
 
 async function aqOriginalInit(){
     await fetchConfiguracion();
@@ -7603,68 +7714,470 @@ async function aqOriginalInit(){
         if (!localStorage.getItem(TUTORIAL_STORAGE_KEY)) iniciarTutorial(false);
     }, 1500);
 }
-document.addEventListener('DOMContentLoaded',async()=>{aqSetup();try{aqBioSetup();}catch(e){aq('aqBioSupport').textContent='No se pudo iniciar el módulo biométrico: '+e.message;}let started=false;async function enter(){await aqStart();aqSolStart();if(!started){started=true;if(aqProfile.rol==='propietario')await aqOriginalInit();else if(aqEnforced){const first=Object.keys(aqScreens).find(k=>aqCan(aqScreens[k]));if(first)await switchScreen(first,document.querySelector(`.nav-item[onclick*="'${first}'"]`));}}}aq('aqLogin').onsubmit=async e=>{e.preventDefault();try{let user=aq('aqUser').value.trim();const {error}=await supabaseClient.auth.signInWithPassword({email:user.includes('@')?user:aqNorm(user)+'@aquapanel.invalid',password:aq('aqPass').value});aq('aqPass').value='';if(error)throw error;await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}};try{const {data}=await supabaseClient.auth.getSession();if(data.session)await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}});
+document.addEventListener('DOMContentLoaded',async()=>{aqSetup();try{aqBioSetup();}catch(e){aq('aqBioSupport').textContent='No se pudo iniciar el módulo biométrico: '+e.message;}let started=false;async function enter(){await aqStart();aqSolStart();if(!started){started=true;if(aqProfile.rol==='propietario')await aqOriginalInit();else if(aqEnforced){await aqAdminInit();const first=Object.keys(aqScreens).find(k=>aqCan(aqScreens[k]));if(first)await switchScreen(first,document.querySelector(`.nav-item[onclick*="'${first}'"]`));}}}aq('aqLogin').onsubmit=async e=>{e.preventDefault();try{let user=aq('aqUser').value.trim();const {error}=await supabaseClient.auth.signInWithPassword({email:user.includes('@')?user:aqNorm(user)+'@aquapanel.invalid',password:aq('aqPass').value});aq('aqPass').value='';if(error)throw error;await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}};try{const {data}=await supabaseClient.auth.getSession();if(data.session)await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}});
 
 </script>
 
-<div id="aqGate" style="position:fixed;inset:0;z-index:2147483647;background:#075985;display:grid;place-items:center"><form id="aqLogin" style="background:white;color:#123;padding:28px;border-radius:16px;width:min(90vw,380px)"><h2>AquaPanel</h2><label>Usuario o correo<input id="aqUser" required autocomplete="username" style="display:block;width:100%;margin:10px 0"></label><label>Contraseña<input id="aqPass" type="password" required autocomplete="current-password" style="display:block;width:100%;margin:10px 0"></label><button>Ingresar</button><button type="button" id="aqBioLogin"><i class="fa-solid fa-fingerprint" aria-hidden="true"></i> Ingresar con huella / Passkey</button><p class="aq-bio-help">Primera vez: ingresa con contraseña y selecciona Registrar huella / Passkey.</p><p id="aqBioSupport" role="status"></p><p id="aqError" role="alert"></p></form></div>
+<div id="aqGate" style="position:fixed;inset:0;z-index:2147483647;background:#075985;display:grid;place-items:center"><form id="aqLogin" style="background:white;color:#123;padding:28px;border-radius:16px;width:min(90vw,380px)"><h2>AquaPanel</h2><label>Usuario o correo<input id="aqUser" required autocomplete="username" style="display:block;width:100%;margin:10px 0"></label><label>Contraseña<input id="aqPass" type="password" required autocomplete="current-password" style="display:block;width:100%;margin:10px 0"></label><button>Ingresar</button><select id="aqBioAccountSelect" hidden style="display:block;width:100%;margin:10px 0 0"></select><button type="button" id="aqBioLogin" hidden><i class="fa-solid fa-fingerprint" aria-hidden="true"></i> Ingresar rápido con huella</button><p class="aq-bio-help" id="aqBioHelp">Primera vez en este dispositivo: ingresa con tu usuario y contraseña y luego registra tu huella en <strong>Biometría / Huella</strong>.</p><p id="aqBioSupport" role="status"></p><p id="aqError" role="alert"></p></form></div>
 
-<dialog id="aqDialog" aria-labelledby="aqTitle"><button id="aqClose" type="button" style="float:right">Cerrar</button><h2 id="aqTitle">Administradores</h2><p class="aq-sub">Gestión de cuentas y permisos · Propietario</p><section class="aq-directory"><h3>Directorio de administradores</h3><p id="aqTotal"></p><div id="aqDirectory"></div><button type="button" onclick="aqList().catch(e=>aqNotice(e.message,true))">Actualizar lista</button> <button type="button" onclick="aq('aqSelect').value='';aqFill();aq('aqForm').scrollIntoView()">Nuevo administrador</button></section><p id="aqMessage" role="status" aria-live="polite"></p><label for="aqSelect">Seleccionar administrador</label><select id="aqSelect"><option value="">Nuevo administrador</option></select><form id="aqForm"><div class="aq-fields"><label>Nombre completo<input id="aqName" required placeholder="Nombre y apellidos"></label><label>Usuario<input id="aqAlias" required pattern="[a-z0-9_]{2,40}" placeholder="Primer nombre"></label><label>Contraseña<input id="aqPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres"></label><div class="aq-photo"><img id="aqImage" width="76" alt="Fotografía de perfil" hidden><label>Fotografía de perfil<input id="aqPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WEBP · hasta 5 MB</small></label></div></div><label class="aq-active"><input id="aqActive" type="checkbox" checked> Cuenta activa</label><h3>Permisos por módulo</h3><p class="aq-sub" id="aqCount" aria-live="polite">Selecciona las funciones autorizadas.</p><div class="aq-actions"><button type="button" id="aqAll">Activar todos</button><button type="button" id="aqNone">Desactivar todos</button></div><div id="aqPerms"></div><button id="aqSave">Crear usuario administrador</button></form></dialog><dialog id="aqConfirm" class="aq-extra"><h2 id="aqConfirmTitle"></h2><p id="aqConfirmText"></p><form method="dialog"><button value="cancel">Cancelar</button> <button value="yes">Confirmar</button></form></dialog><dialog id="aqHistory" class="aq-extra"><h2 id="aqHistoryTitle"></h2><p>Últimos 100 registros disponibles. La auditoría de operaciones antiguas aún no está integrada completamente.</p><div id="aqHistoryRows"></div><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="aqDialog" aria-labelledby="aqTitle"><button id="aqClose" type="button" style="float:right">Cerrar</button><h2 id="aqTitle">Administradores</h2><p class="aq-sub">Gestión de cuentas y permisos · Propietario</p><section class="aq-directory"><h3>Directorio de administradores</h3><p id="aqTotal"></p><div id="aqDirectory"></div><button type="button" onclick="aqList().catch(e=>aqNotice(e.message,true))">Actualizar lista</button> <button type="button" onclick="aq('aqSelect').value='';aqFill();aq('aqForm').scrollIntoView()">Nuevo administrador</button></section><p id="aqMessage" role="status" aria-live="polite"></p><label for="aqSelect">Seleccionar administrador</label><select id="aqSelect"><option value="">Nuevo administrador</option></select><form id="aqForm"><div class="aq-fields"><label>Nombre completo<input id="aqName" required placeholder="Nombre y apellidos"></label><label>Usuario<input id="aqAlias" required pattern="[a-z0-9_]{2,40}" placeholder="Primer nombre"></label><label>Contraseña<input id="aqPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres"></label><div class="aq-photo"><img id="aqImage" width="76" alt="Fotografía de perfil" hidden><label>Fotografía de perfil<input id="aqPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WEBP · hasta 5 MB</small></label></div></div><label class="aq-active"><input id="aqActive" type="checkbox" checked> Cuenta activa</label><h3>Permisos por módulo</h3><p class="aq-sub" id="aqCount" aria-live="polite">Selecciona las funciones autorizadas.</p><p class="aq-sub" style="margin-top:-10px;">Tip: para los 2 turnos de despacho crea 2 cuentas (ej. <code>despachador_manana</code> y <code>despachador_tarde</code>) con el perfil <strong>Despachador</strong>.</p><div class="aq-actions"><button type="button" id="aqPresetDespachador">Perfil: Despachador (Mañana/Tarde)</button><button type="button" id="aqPresetReportes">Perfil: Admin Reportes</button><button type="button" id="aqAll">Activar todos</button><button type="button" id="aqNone">Desactivar todos</button></div><div id="aqPerms"></div><button id="aqSave">Crear usuario administrador</button></form></dialog><dialog id="aqConfirm" class="aq-extra"><h2 id="aqConfirmTitle"></h2><p id="aqConfirmText"></p><form method="dialog"><button value="cancel">Cancelar</button> <button value="yes">Confirmar</button></form></dialog><dialog id="aqHistory" class="aq-extra"><h2 id="aqHistoryTitle"></h2><p>Últimos 100 registros disponibles. La auditoría de operaciones antiguas aún no está integrada completamente.</p><div id="aqHistoryRows"></div><form method="dialog"><button>Cerrar</button></form></dialog>
 <script>
-(()=>{let report=null,busy=false;const el=id=>document.getElementById(id);const localDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/La_Paz',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(d)).filter(p=>p.type!=='literal').reduce((o,p)=>(o[p.type]=p.value,o),{});const day=d=>{const p=localDay(d);return `${p.year}-${p.month}-${p.day}`};const money=n=>Number(n).toFixed(2);function bounds(){const d=el('aqDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d))throw Error('Fecha inválida');const mode=el('aqPeriod').value;const start=mode==='year'?d.slice(0,4)+'-01-01':mode==='month'?d.slice(0,7)+'-01':d;const a=new Date(start+'T04:00:00Z'),b=new Date(a);if(mode==='year')b.setUTCFullYear(b.getUTCFullYear()+1);else if(mode==='month')b.setUTCMonth(b.getUTCMonth()+1);else b.setUTCDate(b.getUTCDate()+1);return [a.toISOString(),b.toISOString(),start,mode]};function clear(){report=null;el('aqHistoryPDF').disabled=true;el('aqHistoryExcel').disabled=true;el('aqReportRows').replaceChildren();el('aqHistoryMetrics').replaceChildren()};async function load(){if(busy)return;clear();busy=true;el('aqLoadHistory').disabled=true;try{if(!aqProfile||!aqCan('ventas.ver')||!aqCan('dashboard.estadisticas')||(aqProfile.rol!=='propietario'&&!aqEnforced))throw Error('Sin autorización para reportes históricos');const [a,b,start,mode]=bounds();el('aqHistoryStatus').textContent='Consultando registros…';let rows=[];for(let offset=0;;offset+=500){const {data,error}=await supabaseClient.from('entregas').select('id,created_at,estado,total,metodo_pago,entregas_detalles(cantidad,comision_unitaria)').gte('created_at',a).lt('created_at',b).order('created_at').order('id').range(offset,offset+499);if(error)throw error;rows.push(...data);if(data.length<500)break;}const groups=new Map();for(const e of rows){if(e.estado!=='Entregado')continue;const k=day(e.created_at);const g=groups.get(k)||[k,0,0,0,0,0];g[1]++;g[2]+=Number(e.total||0);if(['Efectivo','QR','Transferencia'].includes(e.metodo_pago))g[3]+=Number(e.total||0);if(e.metodo_pago==='Crédito')g[4]+=Number(e.total||0);for(const d of e.entregas_detalles||[])g[5]+=Number(d.cantidad||0)*Number(d.comision_unitaria||0);groups.set(k,g)}const result=[...groups.values()];const totals=[0,0,0,0,0];for(const r of result)for(let i=0;i<5;i++)totals[i]+=r[i+1];for(const r of result){const tr=el('aqReportRows').insertRow();r.forEach((v,i)=>tr.insertCell().textContent=i<2?v:money(v))}['Entregas','Ventas Bs','Cobro directo Bs','Crédito Bs','Comisión Bs'].forEach((label,i)=>{const box=document.createElement('div'),t=document.createElement('strong');box.textContent=label;t.textContent=i===0?totals[i]:money(totals[i]);box.append(t);el('aqHistoryMetrics').append(box)});report={result,start,mode};el('aqHistoryStatus').textContent=`${start} · ${mode==='day'?'Día':mode==='month'?'Mes':'Año'} · ${rows.length} registros consultados. Cobro directo no incluye abonos posteriores. Comisión según detalle registrado.`;el('aqHistoryPDF').disabled=false;el('aqHistoryExcel').disabled=false;}catch(e){clear();el('aqHistoryStatus').textContent=e.message}finally{busy=false;el('aqLoadHistory').disabled=false}}const headers=['Fecha Bolivia','Entregas','Ventas Bs','Cobro directo Bs','Crédito Bs','Comisión Bs'];el('aqDate').value=day(Date.now());el('aqLoadHistory').onclick=load;for(const id of ['aqDate','aqPeriod'])el(id).onchange=()=>{clear();el('aqHistoryStatus').textContent='Consulta el nuevo período.'};el('aqHistoryPDF').onclick=()=>{if(!report)return;const doc=new jsPDF();doc.text('AquaPanel - Reporte histórico '+report.start,14,18);doc.autoTable({startY:25,head:[headers],body:report.result.map(r=>r.map((v,i)=>i<2?v:money(v)))});doc.save('AquaPanel_'+report.mode+'_'+report.start+'.pdf')};el('aqHistoryExcel').onclick=()=>{if(!report)return;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([headers,...report.result]),'Histórico');XLSX.writeFile(wb,'AquaPanel_'+report.mode+'_'+report.start+'.xlsx')};})();
+function aqAbrirImpresionReporte(titulo, subtitulo, metricsHtml, bodyHtml) {
+    const win = window.open('', '_blank', 'width=980,height=720');
+    if (!win) {
+        alert('Tu navegador bloqueó la ventana de impresión. Permite ventanas emergentes o usa PDF.');
+        return;
+    }
+    const generado = new Date().toLocaleString('es-BO');
+    win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${esc(titulo)}</title><style>
+        body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;padding:20px;margin:0;font-size:12px;}
+        h1{font-size:18px;margin:0 0 4px;color:#075985;}
+        .sub{color:#475569;margin-bottom:14px;font-size:12px;}
+        .metrics{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+        .metric{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;background:#f8fafc;min-width:120px;}
+        .metric small{display:block;color:#64748b;font-size:10px;text-transform:uppercase;}
+        .metric strong{font-size:14px;}
+        h2{font-size:14px;margin:16px 0 6px;color:#0f172a;}
+        table{width:100%;border-collapse:collapse;margin-bottom:14px;}
+        th,td{border:1px solid #cbd5e1;padding:6px 7px;text-align:left;font-size:11px;}
+        th{background:#e0f2fe;color:#075985;font-weight:700;}
+        tr.total td{font-weight:700;background:#f1f5f9;}
+        @media print{body{padding:0;} button{display:none;}}
+    </style></head><body>
+        <h1>${esc(titulo)}</h1>
+        <div class="sub">${esc(subtitulo)} · Impreso: ${esc(generado)}</div>
+        ${metricsHtml || ''}
+        ${bodyHtml}
+        <script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script>
+    </body></html>`);
+    win.document.close();
+}
+
+(()=>{let report=null,busy=false;const el=id=>document.getElementById(id);const localDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/La_Paz',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(d)).filter(p=>p.type!=='literal').reduce((o,p)=>(o[p.type]=p.value,o),{});const day=d=>{const p=localDay(d);return `${p.year}-${p.month}-${p.day}`};const money=n=>Number(n).toFixed(2);function bounds(){const d=el('aqDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d))throw Error('Fecha inválida');const mode=el('aqPeriod').value;if(mode==='week'){const base=new Date(d+'T04:00:00Z');const dow=(base.getUTCDay()+6)%7;const a=new Date(base);a.setUTCDate(a.getUTCDate()-dow);const b=new Date(a);b.setUTCDate(b.getUTCDate()+7);return [a.toISOString(),b.toISOString(),a.toISOString().slice(0,10),mode];}const start=mode==='year'?d.slice(0,4)+'-01-01':mode==='month'?d.slice(0,7)+'-01':d;const a=new Date(start+'T04:00:00Z'),b=new Date(a);if(mode==='year')b.setUTCFullYear(b.getUTCFullYear()+1);else if(mode==='month')b.setUTCMonth(b.getUTCMonth()+1);else b.setUTCDate(b.getUTCDate()+1);return [a.toISOString(),b.toISOString(),start,mode]};function clear(){report=null;el('aqHistoryPrint').disabled=true;el('aqHistoryPDF').disabled=true;el('aqHistoryExcel').disabled=true;el('aqReportRows').replaceChildren();el('aqHistoryMetrics').replaceChildren()};async function load(){if(busy)return;clear();busy=true;el('aqLoadHistory').disabled=true;try{if(!aqProfile||!(aqCan('ventas.ver')||aqCan('dashboard.estadisticas'))||(aqProfile.rol!=='propietario'&&!aqEnforced))throw Error('Sin autorización para reportes históricos');const [a,b,start,mode]=bounds();el('aqHistoryStatus').textContent='Consultando registros…';let rows=[];for(let offset=0;;offset+=500){const {data,error}=await supabaseClient.from('entregas').select('id,created_at,estado,total,metodo_pago,entregas_detalles(cantidad,comision_unitaria)').gte('created_at',a).lt('created_at',b).order('created_at').order('id').range(offset,offset+499);if(error)throw error;rows.push(...data);if(data.length<500)break;}const groups=new Map();for(const e of rows){if(e.estado!=='Entregado')continue;const k=day(e.created_at);const g=groups.get(k)||[k,0,0,0,0,0];g[1]++;g[2]+=Number(e.total||0);if(['Efectivo','QR','Transferencia'].includes(e.metodo_pago))g[3]+=Number(e.total||0);if(e.metodo_pago==='Crédito')g[4]+=Number(e.total||0);for(const d of e.entregas_detalles||[])g[5]+=Number(d.cantidad||0)*Number(d.comision_unitaria||0);groups.set(k,g)}const result=[...groups.values()];const totals=[0,0,0,0,0];for(const r of result)for(let i=0;i<5;i++)totals[i]+=r[i+1];for(const r of result){const tr=el('aqReportRows').insertRow();r.forEach((v,i)=>tr.insertCell().textContent=i<2?v:money(v))}['Entregas','Ventas Bs','Cobro directo Bs','Crédito Bs','Comisión Bs'].forEach((label,i)=>{const box=document.createElement('div'),t=document.createElement('strong');box.textContent=label;t.textContent=i===0?totals[i]:money(totals[i]);box.append(t);el('aqHistoryMetrics').append(box)});report={result,totals,start,mode};const modeLbl={day:'Día',week:'Semana',month:'Mes',year:'Año'}[mode]||mode;el('aqHistoryStatus').textContent=`${start} · ${modeLbl} · ${rows.length} registros consultados. Cobro directo no incluye abonos posteriores. Comisión según detalle registrado.`;el('aqHistoryPrint').disabled=false;el('aqHistoryPDF').disabled=false;el('aqHistoryExcel').disabled=false;}catch(e){clear();el('aqHistoryStatus').textContent=e.message}finally{busy=false;el('aqLoadHistory').disabled=false}}const headers=['Fecha Bolivia','Entregas','Ventas Bs','Cobro directo Bs','Crédito Bs','Comisión Bs'];el('aqDate').value=day(Date.now());el('aqLoadHistory').onclick=load;for(const id of ['aqDate','aqPeriod'])el(id).onchange=()=>{clear();el('aqHistoryStatus').textContent='Consulta el nuevo período.'};el('aqHistoryPrint').onclick=()=>{if(!report)return;const labels=['Entregas','Ventas Bs','Cobro directo Bs','Crédito Bs','Comisión Bs'];const mHtml='<div class="metrics">'+labels.map((l,i)=>`<div class="metric"><small>${esc(l)}</small><strong>${i===0?report.totals[i]:money(report.totals[i])}</strong></div>`).join('')+'</div>';const tHtml=`<table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${report.result.map(r=>`<tr>${r.map((v,i)=>`<td>${esc(i<2?v:money(v))}</td>`).join('')}</tr>`).join('')}<tr class="total"><td>TOTAL</td>${report.totals.map((v,i)=>`<td>${esc(i===0?v:money(v))}</td>`).join('')}</tr></tbody></table>`;aqAbrirImpresionReporte('Aqua Vita — Reporte Histórico ('+report.start+')','Período: '+report.mode,mHtml,tHtml);};el('aqHistoryPDF').onclick=()=>{if(!report)return;const doc=new jsPDF();doc.text('AquaPanel - Reporte histórico '+report.start,14,18);doc.autoTable({startY:25,head:[headers],body:report.result.map(r=>r.map((v,i)=>i<2?v:money(v)))});doc.save('AquaPanel_'+report.mode+'_'+report.start+'.pdf')};el('aqHistoryExcel').onclick=()=>{if(!report)return;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([headers,...report.result]),'Histórico');XLSX.writeFile(wb,'AquaPanel_'+report.mode+'_'+report.start+'.xlsx')};})();
+
+(() => {
+    const el = id => document.getElementById(id);
+    const localDay = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/La_Paz', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(d)).filter(p => p.type !== 'literal').reduce((o, p) => (o[p.type] = p.value, o), {});
+    const day = d => { const p = localDay(d); return `${p.year}-${p.month}-${p.day}`; };
+    const money = n => Number(n || 0).toFixed(2);
+    let camReport = null;
+    let camBusy = false;
+
+    function toggleRangeInputs() {
+        const mode = el('camRepPeriod')?.value || 'week';
+        const isRange = mode === 'range';
+        if (el('camRepDateWrap')) el('camRepDateWrap').style.display = isRange ? 'none' : 'grid';
+        if (el('camRepDesdeWrap')) el('camRepDesdeWrap').style.display = isRange ? 'grid' : 'none';
+        if (el('camRepHastaWrap')) el('camRepHastaWrap').style.display = isRange ? 'grid' : 'none';
+    }
+
+    function getBounds() {
+        const mode = el('camRepPeriod').value;
+        if (mode === 'range') {
+            const d1 = el('camRepDesde').value;
+            const d2 = el('camRepHasta').value;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(d1) || !/^\d{4}-\d{2}-\d{2}$/.test(d2)) throw Error('Fechas inválidas');
+            const a = new Date(d1 + 'T04:00:00Z');
+            const b = new Date(d2 + 'T04:00:00Z');
+            b.setUTCDate(b.getUTCDate() + 1);
+            if (b <= a) throw Error('La fecha "Hasta" debe ser igual o mayor a "Desde"');
+            return { a: a.toISOString(), b: b.toISOString(), label: `${d1} al ${d2}`, mode };
+        }
+        const d = el('camRepDate').value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw Error('Fecha inválida');
+        const base = new Date(d + 'T04:00:00Z');
+        if (mode === 'week') {
+            const dow = (base.getUTCDay() + 6) % 7;
+            const a = new Date(base);
+            a.setUTCDate(a.getUTCDate() - dow);
+            const b = new Date(a);
+            b.setUTCDate(b.getUTCDate() + 7);
+            const fin = new Date(b); fin.setUTCDate(fin.getUTCDate() - 1);
+            return { a: a.toISOString(), b: b.toISOString(), label: `Semana ${a.toISOString().slice(0, 10)} al ${fin.toISOString().slice(0, 10)}`, mode };
+        }
+        if (mode === 'month') {
+            const start = d.slice(0, 7) + '-01';
+            const a = new Date(start + 'T04:00:00Z');
+            const b = new Date(a); b.setUTCMonth(b.getUTCMonth() + 1);
+            return { a: a.toISOString(), b: b.toISOString(), label: `Mes ${d.slice(0, 7)}`, mode };
+        }
+        const a = base;
+        const b = new Date(a); b.setUTCDate(b.getUTCDate() + 1);
+        return { a: a.toISOString(), b: b.toISOString(), label: `Día ${d}`, mode };
+    }
+
+    function setButtonsEnabled(ok) {
+        ['camRepPrint', 'camRepPDF', 'camRepExcel'].forEach(id => { if (el(id)) el(id).disabled = !ok; });
+    }
+
+    async function cargarReporteCamionetas() {
+        if (camBusy) return;
+        if (!aqProfile || !(aqCan('ventas.ver') || aqCan('dashboard.estadisticas')) || (aqProfile.rol !== 'propietario' && !aqEnforced)) {
+            if (el('camRepStatus')) el('camRepStatus').textContent = 'Sin autorización para consultar reportes de camionetas.';
+            return;
+        }
+        camBusy = true;
+        setButtonsEnabled(false);
+        if (el('camRepLoad')) el('camRepLoad').disabled = true;
+        if (el('camRepStatus')) el('camRepStatus').textContent = 'Consultando ventas por camioneta...';
+
+        try {
+            const { a, b, label, mode } = getBounds();
+
+            const [{ data: choferes, error: errCh }, { data: flotas, error: errFl }] = await Promise.all([
+                supabaseClient.from('choferes').select('id, nombre, placa').order('nombre'),
+                supabaseClient.from('flota').select('id, nombre, chofer_id')
+            ]);
+            if (errCh) throw errCh;
+            if (errFl) throw errFl;
+
+            const selectChofer = el('camRepChofer');
+            const prevChofer = selectChofer ? selectChofer.value : 'TODOS';
+            if (selectChofer) {
+                selectChofer.innerHTML = '<option value="TODOS">Todas las camionetas</option>' +
+                    (choferes || []).map(c => `<option value="${c.id}">${esc(c.nombre)}${c.placa ? ' (' + esc(c.placa) + ')' : ''}</option>`).join('') +
+                    '<option value="SIN_CHOFER">Sin chofer asignado</option>';
+                if ([...selectChofer.options].some(o => o.value === prevChofer)) selectChofer.value = prevChofer;
+            }
+            const filtroChofer = selectChofer ? selectChofer.value : 'TODOS';
+
+            let entregas = [];
+            for (let offset = 0; ; offset += 500) {
+                const { data, error } = await supabaseClient
+                    .from('entregas')
+                    .select('id, flota_id, created_at, estado, total, metodo_pago, unidades, vacios_devueltos, comision_total, entregas_detalles(cantidad, comision_unitaria)')
+                    .gte('created_at', a)
+                    .lt('created_at', b)
+                    .order('created_at')
+                    .order('id')
+                    .range(offset, offset + 499);
+                if (error) throw error;
+                entregas.push(...(data || []));
+                if ((data || []).length < 500) break;
+            }
+
+            const flotaMap = new Map((flotas || []).map(f => [f.id, f]));
+            const choferMap = new Map((choferes || []).map(c => [c.id, c]));
+
+            const resumenMap = new Map();
+            const detalleMap = new Map();
+
+            const totals = { entregas: 0, unidades: 0, efectivo: 0, qr: 0, transferencia: 0, credito: 0, total: 0, comision: 0, neto: 0, vacios: 0 };
+
+            for (const e of entregas) {
+                if ((e.estado || 'Entregado') !== 'Entregado') continue;
+                const fl = flotaMap.get(e.flota_id);
+                const chId = fl?.chofer_id || 'SIN_CHOFER';
+                if (filtroChofer !== 'TODOS' && String(chId) !== String(filtroChofer)) continue;
+
+                const ch = chId !== 'SIN_CHOFER' ? choferMap.get(chId) : null;
+                const camionLabel = ch
+                    ? `${ch.nombre}${ch.placa ? ' (' + ch.placa + ')' : ''}`
+                    : (fl?.nombre ? `Ruta: ${fl.nombre}` : 'Sin asignar');
+                const fecha = day(e.created_at);
+
+                const total = Number(e.total || 0);
+                const unid = Array.isArray(e.entregas_detalles) && e.entregas_detalles.length
+                    ? e.entregas_detalles.reduce((s, d) => s + Number(d.cantidad || 0), 0)
+                    : Number(e.unidades || 0);
+                const com = Array.isArray(e.entregas_detalles) && e.entregas_detalles.length
+                    ? e.entregas_detalles.reduce((s, d) => s + Number(d.cantidad || 0) * Number(d.comision_unitaria || 0), 0)
+                    : Number(e.comision_total || 0);
+                const vacios = Number(e.vacios_devueltos || 0);
+                const ef = e.metodo_pago === 'Efectivo' ? total : 0;
+                const qr = e.metodo_pago === 'QR' ? total : 0;
+                const tr = e.metodo_pago === 'Transferencia' ? total : 0;
+                const cr = e.metodo_pago === 'Crédito' ? total : 0;
+
+                if (!resumenMap.has(chId)) {
+                    resumenMap.set(chId, {
+                        id: chId, nombre: camionLabel, rutas: new Set(), dias: new Set(),
+                        entregas: 0, unidades: 0, efectivo: 0, qr: 0, transferencia: 0, credito: 0, total: 0, comision: 0, vacios: 0
+                    });
+                }
+                const r = resumenMap.get(chId);
+                if (fl?.nombre) r.rutas.add(fl.nombre);
+                r.dias.add(fecha);
+                r.entregas += 1;
+                r.unidades += unid;
+                r.efectivo += ef;
+                r.qr += qr;
+                r.transferencia += tr;
+                r.credito += cr;
+                r.total += total;
+                r.comision += com;
+                r.vacios += vacios;
+
+                const detKey = `${fecha}|${chId}`;
+                if (!detalleMap.has(detKey)) {
+                    detalleMap.set(detKey, {
+                        fecha, nombre: camionLabel,
+                        entregas: 0, unidades: 0, efectivo: 0, qr: 0, transferencia: 0, credito: 0, total: 0, comision: 0, vacios: 0
+                    });
+                }
+                const dRow = detalleMap.get(detKey);
+                dRow.entregas += 1;
+                dRow.unidades += unid;
+                dRow.efectivo += ef;
+                dRow.qr += qr;
+                dRow.transferencia += tr;
+                dRow.credito += cr;
+                dRow.total += total;
+                dRow.comision += com;
+                dRow.vacios += vacios;
+
+                totals.entregas += 1;
+                totals.unidades += unid;
+                totals.efectivo += ef;
+                totals.qr += qr;
+                totals.transferencia += tr;
+                totals.credito += cr;
+                totals.total += total;
+                totals.comision += com;
+                totals.vacios += vacios;
+            }
+            totals.neto = totals.total - totals.comision;
+
+            const resumenRows = [...resumenMap.values()]
+                .map(r => ({ ...r, diasCount: r.dias.size, rutasTxt: [...r.rutas].join(', '), neto: r.total - r.comision }))
+                .sort((x, y) => y.total - x.total);
+
+            const detalleRows = [...detalleMap.values()]
+                .sort((x, y) => x.fecha.localeCompare(y.fecha) || x.nombre.localeCompare(y.nombre, 'es'));
+
+            el('camRepMetrics').innerHTML = [
+                ['Camionetas activas', resumenRows.length],
+                ['Entregas', totals.entregas],
+                ['Ventas Totales', 'Bs. ' + money(totals.total)],
+                ['Efectivo', 'Bs. ' + money(totals.efectivo)],
+                ['QR / Transf.', 'Bs. ' + money(totals.qr + totals.transferencia)],
+                ['Crédito', 'Bs. ' + money(totals.credito)],
+                ['Comisiones', 'Bs. ' + money(totals.comision)],
+                ['Neto Ventas', 'Bs. ' + money(totals.neto)]
+            ].map(([lbl, val]) => `<div>${esc(lbl)}<strong>${esc(val)}</strong></div>`).join('');
+
+            el('camRepResumenRows').innerHTML = resumenRows.length
+                ? resumenRows.map(r => `<tr>
+                    <td><strong>${esc(r.nombre)}</strong>${r.rutasTxt ? `<br><small style="color:#64748b">${esc(r.rutasTxt)}</small>` : ''}</td>
+                    <td>${r.diasCount}</td><td>${r.entregas}</td><td>${r.unidades}</td>
+                    <td>${money(r.efectivo)}</td><td>${money(r.qr)}</td><td>${money(r.transferencia)}</td><td>${money(r.credito)}</td>
+                    <td class="acc-debit"><strong>${money(r.total)}</strong></td><td>${money(r.comision)}</td><td><strong>${money(r.neto)}</strong></td><td>${r.vacios}</td>
+                </tr>`).join('') + `<tr style="font-weight:800;background:var(--surface-subtle);">
+                    <td>TOTAL GENERAL</td><td>—</td><td>${totals.entregas}</td><td>${totals.unidades}</td>
+                    <td>${money(totals.efectivo)}</td><td>${money(totals.qr)}</td><td>${money(totals.transferencia)}</td><td>${money(totals.credito)}</td>
+                    <td class="acc-debit">${money(totals.total)}</td><td>${money(totals.comision)}</td><td>${money(totals.neto)}</td><td>${totals.vacios}</td>
+                </tr>`
+                : '<tr><td colspan="12" class="loading-text">Sin ventas en este período.</td></tr>';
+
+            el('camRepDetalleRows').innerHTML = detalleRows.length
+                ? detalleRows.map(d => `<tr>
+                    <td>${esc(d.fecha)}</td><td><strong>${esc(d.nombre)}</strong></td>
+                    <td>${d.entregas}</td><td>${d.unidades}</td>
+                    <td>${money(d.efectivo)}</td><td>${money(d.qr + d.transferencia)}</td><td>${money(d.credito)}</td>
+                    <td class="acc-debit"><strong>${money(d.total)}</strong></td><td>${money(d.comision)}</td><td>${d.vacios}</td>
+                </tr>`).join('') + `<tr style="font-weight:800;background:var(--surface-subtle);">
+                    <td colspan="2">TOTAL GENERAL</td><td>${totals.entregas}</td><td>${totals.unidades}</td>
+                    <td>${money(totals.efectivo)}</td><td>${money(totals.qr + totals.transferencia)}</td><td>${money(totals.credito)}</td>
+                    <td class="acc-debit">${money(totals.total)}</td><td>${money(totals.comision)}</td><td>${totals.vacios}</td>
+                </tr>`
+                : '<tr><td colspan="10" class="loading-text">Sin ventas en este período.</td></tr>';
+
+            camReport = { label, mode, resumenRows, detalleRows, totals };
+            el('camRepStatus').textContent = `${label} · ${totals.entregas} entrega(s) en ${resumenRows.length} camioneta(s).`;
+            setButtonsEnabled(resumenRows.length > 0);
+        } catch (err) {
+            el('camRepStatus').textContent = 'Error: ' + (err.message || err);
+        } finally {
+            camBusy = false;
+            if (el('camRepLoad')) el('camRepLoad').disabled = false;
+        }
+    }
+
+    if (el('camRepDate')) el('camRepDate').value = day(Date.now());
+    if (el('camRepDesde')) el('camRepDesde').value = day(Date.now());
+    if (el('camRepHasta')) el('camRepHasta').value = day(Date.now());
+    if (el('camRepPeriod')) el('camRepPeriod').onchange = () => { toggleRangeInputs(); cargarReporteCamionetas(); };
+    if (el('camRepChofer')) el('camRepChofer').onchange = cargarReporteCamionetas;
+    if (el('camRepLoad')) el('camRepLoad').onclick = cargarReporteCamionetas;
+
+    if (el('camRepPrint')) el('camRepPrint').onclick = () => {
+        if (!camReport) return;
+        const { label, resumenRows, detalleRows, totals } = camReport;
+        const mHtml = '<div class="metrics">' + [
+            ['Ventas Totales', 'Bs. ' + money(totals.total)],
+            ['Efectivo', 'Bs. ' + money(totals.efectivo)],
+            ['QR / Transf.', 'Bs. ' + money(totals.qr + totals.transferencia)],
+            ['Crédito', 'Bs. ' + money(totals.credito)],
+            ['Comisiones', 'Bs. ' + money(totals.comision)],
+            ['Neto', 'Bs. ' + money(totals.neto)]
+        ].map(([k, v]) => `<div class="metric"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('') + '</div>';
+
+        const t1 = `<h2>Resumen por Camioneta / Chofer</h2><table><thead><tr><th>Camioneta / Chofer</th><th>Días</th><th>Ent.</th><th>Unid.</th><th>Efectivo</th><th>QR</th><th>Transf.</th><th>Crédito</th><th>Total Bs</th><th>Comisión</th><th>Neto</th><th>Vacíos</th></tr></thead><tbody>${
+            resumenRows.map(r => `<tr><td>${esc(r.nombre)}</td><td>${r.diasCount}</td><td>${r.entregas}</td><td>${r.unidades}</td><td>${money(r.efectivo)}</td><td>${money(r.qr)}</td><td>${money(r.transferencia)}</td><td>${money(r.credito)}</td><td>${money(r.total)}</td><td>${money(r.comision)}</td><td>${money(r.neto)}</td><td>${r.vacios}</td></tr>`).join('')
+        }<tr class="total"><td>TOTAL</td><td>—</td><td>${totals.entregas}</td><td>${totals.unidades}</td><td>${money(totals.efectivo)}</td><td>${money(totals.qr)}</td><td>${money(totals.transferencia)}</td><td>${money(totals.credito)}</td><td>${money(totals.total)}</td><td>${money(totals.comision)}</td><td>${money(totals.neto)}</td><td>${totals.vacios}</td></tr></tbody></table>`;
+
+        const t2 = `<h2>Detalle Día por Día por Camioneta</h2><table><thead><tr><th>Fecha</th><th>Camioneta / Chofer</th><th>Ent.</th><th>Unid.</th><th>Efectivo</th><th>QR/Transf.</th><th>Crédito</th><th>Total Bs</th><th>Comisión</th><th>Vacíos</th></tr></thead><tbody>${
+            detalleRows.map(d => `<tr><td>${esc(d.fecha)}</td><td>${esc(d.nombre)}</td><td>${d.entregas}</td><td>${d.unidades}</td><td>${money(d.efectivo)}</td><td>${money(d.qr + d.transferencia)}</td><td>${money(d.credito)}</td><td>${money(d.total)}</td><td>${money(d.comision)}</td><td>${d.vacios}</td></tr>`).join('')
+        }<tr class="total"><td colspan="2">TOTAL</td><td>${totals.entregas}</td><td>${totals.unidades}</td><td>${money(totals.efectivo)}</td><td>${money(totals.qr + totals.transferencia)}</td><td>${money(totals.credito)}</td><td>${money(totals.total)}</td><td>${money(totals.comision)}</td><td>${totals.vacios}</td></tr></tbody></table>`;
+
+        aqAbrirImpresionReporte('Aqua Vita — Ventas por Camioneta', label, mHtml, t1 + t2);
+    };
+
+    if (el('camRepPDF')) el('camRepPDF').onclick = () => {
+        if (!camReport) return;
+        const { label, resumenRows, detalleRows, totals } = camReport;
+        const doc = new jsPDF({ orientation: 'landscape' });
+        doc.setFontSize(15);
+        doc.text('Aqua Vita — Reporte de Ventas por Camioneta', 14, 15);
+        doc.setFontSize(10);
+        doc.text(label, 14, 21);
+        doc.autoTable({
+            startY: 26,
+            head: [['Camioneta/Chofer', 'Días', 'Ent.', 'Unid.', 'Efectivo', 'QR', 'Transf.', 'Crédito', 'Total Bs', 'Comis.', 'Neto', 'Vacíos']],
+            body: [
+                ...resumenRows.map(r => [r.nombre, r.diasCount, r.entregas, r.unidades, money(r.efectivo), money(r.qr), money(r.transferencia), money(r.credito), money(r.total), money(r.comision), money(r.neto), r.vacios]),
+                ['TOTAL', '—', totals.entregas, totals.unidades, money(totals.efectivo), money(totals.qr), money(totals.transferencia), money(totals.credito), money(totals.total), money(totals.comision), money(totals.neto), totals.vacios]
+            ],
+            theme: 'grid',
+            headStyles: { fillColor: [2, 132, 199] },
+            styles: { fontSize: 7.5 }
+        });
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 8,
+            head: [['Fecha', 'Camioneta/Chofer', 'Ent.', 'Unid.', 'Efectivo', 'QR/Transf.', 'Crédito', 'Total Bs', 'Comisión', 'Vacíos']],
+            body: [
+                ...detalleRows.map(d => [d.fecha, d.nombre, d.entregas, d.unidades, money(d.efectivo), money(d.qr + d.transferencia), money(d.credito), money(d.total), money(d.comision), d.vacios]),
+                ['TOTAL', '', totals.entregas, totals.unidades, money(totals.efectivo), money(totals.qr + totals.transferencia), money(totals.credito), money(totals.total), money(totals.comision), totals.vacios]
+            ],
+            theme: 'striped',
+            headStyles: { fillColor: [51, 65, 85] },
+            styles: { fontSize: 7.5 }
+        });
+        doc.save(`Ventas_Camionetas_${label.replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`);
+    };
+
+    if (el('camRepExcel')) el('camRepExcel').onclick = () => {
+        if (!camReport) return;
+        const { label, resumenRows, detalleRows, totals } = camReport;
+        const wb = XLSX.utils.book_new();
+        const ws1 = XLSX.utils.json_to_sheet([
+            ...resumenRows.map(r => ({
+                Camioneta_Chofer: r.nombre, Rutas: r.rutasTxt, Dias: r.diasCount, Entregas: r.entregas, Unidades: r.unidades,
+                Efectivo_Bs: Number(money(r.efectivo)), QR_Bs: Number(money(r.qr)), Transferencia_Bs: Number(money(r.transferencia)),
+                Credito_Bs: Number(money(r.credito)), Total_Bs: Number(money(r.total)), Comision_Bs: Number(money(r.comision)),
+                Neto_Bs: Number(money(r.neto)), Vacios: r.vacios
+            })),
+            {
+                Camioneta_Chofer: 'TOTAL GENERAL', Rutas: '', Dias: '', Entregas: totals.entregas, Unidades: totals.unidades,
+                Efectivo_Bs: Number(money(totals.efectivo)), QR_Bs: Number(money(totals.qr)), Transferencia_Bs: Number(money(totals.transferencia)),
+                Credito_Bs: Number(money(totals.credito)), Total_Bs: Number(money(totals.total)), Comision_Bs: Number(money(totals.comision)),
+                Neto_Bs: Number(money(totals.neto)), Vacios: totals.vacios
+            }
+        ]);
+        const ws2 = XLSX.utils.json_to_sheet([
+            ...detalleRows.map(d => ({
+                Fecha: d.fecha, Camioneta_Chofer: d.nombre, Entregas: d.entregas, Unidades: d.unidades,
+                Efectivo_Bs: Number(money(d.efectivo)), QR_Transf_Bs: Number(money(d.qr + d.transferencia)),
+                Credito_Bs: Number(money(d.credito)), Total_Bs: Number(money(d.total)), Comision_Bs: Number(money(d.comision)), Vacios: d.vacios
+            }))
+        ]);
+        XLSX.utils.book_append_sheet(wb, ws1, 'Por Camioneta');
+        XLSX.utils.book_append_sheet(wb, ws2, 'Detalle Diario');
+        XLSX.writeFile(wb, `Ventas_Camionetas_${label.replace(/[^a-zA-Z0-9_-]+/g, '_')}.xlsx`);
+    };
+
+    toggleRangeInputs();
+    window.aqCargarReporteCamionetas = cargarReporteCamionetas;
+})();
 </script>
-<dialog id="aqBioDialog" class="aq-extra" style="width:min(92vw,460px);max-height:85vh;overflow:auto;padding:20px;border:1px solid #cbd5e1;border-radius:16px"><h2>Acceso biométrico</h2><p>Usa la huella, rostro o PIN de tu dispositivo. Confirma tu contraseña para registrar o revocar una Passkey.</p><div id="aqBioDiag" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:12px;line-height:1.55;margin:10px 0"></div><label>Contraseña <input id="aqBioPassword" type="password" autocomplete="current-password" style="width:100%"></label><button type="button" id="aqBioRegister">Registrar huella en este dispositivo</button> <button type="button" id="aqBioDiagnose">Diagnosticar</button><div id="aqBioDevices"></div><p id="aqBioStatus" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="aqBioDialog" class="aq-extra" style="width:min(92vw,460px);max-height:85vh;overflow:auto;padding:20px;border:1px solid #cbd5e1;border-radius:16px"><h2>Acceso rápido con huella</h2><p>La huella funciona directo en este dispositivo y navegador (sin servidor externo) para volver a ingresar rápido después de haber entrado con tu usuario y contraseña.</p><div id="aqBioDiag" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:12px;line-height:1.55;margin:10px 0"></div><label>Contraseña actual <input id="aqBioPassword" type="password" autocomplete="current-password" placeholder="Confirma tu contraseña" style="width:100%"></label><button type="button" id="aqBioRegister"><i class="fa-solid fa-fingerprint"></i> Registrar huella en este dispositivo</button> <button type="button" id="aqBioDiagnose">Diagnosticar</button><div id="aqBioDevices" style="margin-top:12px;"></div><p id="aqBioStatus" role="status"></p><form method="dialog"><button>Cerrar</button></form></dialog>
 <script>
 function aqBioSetup(){
- // ===== CONFIGURACIÓN DE ORÍGENES =====
- // Edita esta lista si publicas AquaPanel en otro dominio.
- // Debe coincidir con la lista de orígenes permitidos de la Edge Function aquapanel-biometria.
- const ALLOWED_ORIGINS=Array.isArray(window.AQ_BIO_ORIGINS)&&window.AQ_BIO_ORIGINS.length?window.AQ_BIO_ORIGINS:['https://apppasteleriavzla.github.io'];
- const login=aq('aqBioLogin'),manage=aq('aqBioManage'),dialog=aq('aqBioDialog'),status=aq('aqBioStatus'),password=aq('aqBioPassword');
+ const BIO_STORE_KEY='aq_bio_local_profiles_v1';
+ const login=aq('aqBioLogin'),manage=aq('aqBioManage'),dialog=aq('aqBioDialog'),status=aq('aqBioStatus'),password=aq('aqBioPassword'),bioHelp=aq('aqBioHelp'),acctSelect=aq('aqBioAccountSelect');
  aq('aqBioHome').onclick=()=>manage.click();
 
  const isFile=location.protocol==='file:';
  const isLocal=['localhost','127.0.0.1'].includes(location.hostname);
  const secure=window.isSecureContext&&(location.protocol==='https:'||(location.protocol==='http:'&&isLocal));
- const webauthn=!!window.PublicKeyCredential;
- const originAllowed=ALLOWED_ORIGINS.includes(location.origin);
- const supported=!isFile&&secure&&webauthn;
+ const webauthn=!!(window.PublicKeyCredential&&navigator.credentials);
+ const hasCrypto=!!(window.crypto&&window.crypto.subtle);
+ const supported=!isFile&&secure&&webauthn&&hasCrypto;
 
- let busy=false,lib;
- async function library(){
-  if(lib)return lib;
-  try{lib=await import('https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13.1.0/+esm');}
-  catch(e){throw Error('No se pudo cargar la librería WebAuthn. Revisa tu conexión a internet o el bloqueador de anuncios.');}
-  return lib;
+ function toB64Url(buf){
+  const bytes=buf instanceof Uint8Array?buf:new Uint8Array(buf);
+  let bin='';
+  for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ }
+ function fromB64Url(str){
+  const pad=str.length%4?'='.repeat(4-(str.length%4)):'';
+  const b64=str.replace(/-/g,'+').replace(/_/g,'/')+pad;
+  const bin=atob(b64);
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes;
  }
 
- async function call(body,privateCall=false){
-  const headers={'Content-Type':'application/json','apikey':supabaseKey};
-  if(privateCall){
-   const {data,error}=await supabaseClient.auth.getSession();
-   if(error||!data.session)throw Error('Inicia sesión nuevamente con tu contraseña.');
-   headers.Authorization='Bearer '+data.session.access_token;
-  }else{
-   headers.Authorization='Bearer '+supabaseKey;
-  }
-  let r;
+ function leerPerfiles(){
   try{
-   r=await fetch(supabaseUrl+'/functions/v1/aquapanel-biometria',{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});
-  }catch(e){
-   throw Error('El servidor bloqueó la petición. Probablemente este origen no está autorizado (CORS).');
-  }
-  const text=await r.text();
-  let d;
-  try{d=JSON.parse(text);}
-  catch(_){throw Error('El servidor biométrico respondió con formato inesperado (HTTP '+r.status+'). Verifica que la función aquapanel-biometria esté desplegada.');}
-  if(!r.ok||!d.success){
-   const msg=d.error||d.message||'Servidor biométrico no disponible (HTTP '+r.status+').';
-   if(/origen/i.test(msg))throw Error(msg+'. Abre el panel desde '+ALLOWED_ORIGINS.join(' o ')+' o agrega este dominio a la lista de orígenes permitidos de la Edge Function.');
-   throw Error(msg);
-  }
-  return d;
+   const raw=localStorage.getItem(BIO_STORE_KEY);
+   const arr=raw?JSON.parse(raw):[];
+   return Array.isArray(arr)?arr.filter(x=>x&&x.credIdB64&&x.email&&x.cipherB64&&x.ivB64&&x.keyJwk):[];
+  }catch(_){return [];}
+ }
+ function guardarPerfiles(arr){
+  try{localStorage.setItem(BIO_STORE_KEY,JSON.stringify(arr));}catch(_){}
+  actualizarUiLoginHuella();
  }
 
+ async function cifrarCredenciales(email,pwd){
+  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const plain=new TextEncoder().encode(JSON.stringify({email,password:pwd}));
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+  const keyJwk=await crypto.subtle.exportKey('jwk',key);
+  return {keyJwk,ivB64:toB64Url(iv),cipherB64:toB64Url(cipher)};
+ }
+
+ async function descifrarCredenciales(perfil){
+  const key=await crypto.subtle.importKey('jwk',perfil.keyJwk,{name:'AES-GCM'},false,['decrypt']);
+  const iv=fromB64Url(perfil.ivB64);
+  const cipher=fromB64Url(perfil.cipherB64);
+  const plainBuf=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+ }
+
+ function actualizarUiLoginHuella(){
+  const perfiles=leerPerfiles();
+  const puedeRapido=supported&&perfiles.length>0;
+  login.hidden=!puedeRapido;
+  login.disabled=!puedeRapido;
+  if(acctSelect){
+   if(puedeRapido&&perfiles.length>1){
+    const prev=acctSelect.value;
+    acctSelect.replaceChildren();
+    for(const p of perfiles){
+     const opt=new Option((p.nombre||p.usuario||p.email)+(p.usuario?` (@${p.usuario})`:''),p.credIdB64);
+     acctSelect.add(opt);
+    }
+    if([...acctSelect.options].some(o=>o.value===prev))acctSelect.value=prev;
+    acctSelect.hidden=false;
+   }else{
+    acctSelect.hidden=true;
+   }
+  }
+  if(puedeRapido){
+   const u=perfiles[0];
+   const etiqueta=perfiles.length===1&&(u.usuario||u.nombre)?` (@${u.usuario||u.nombre})`:'';
+   login.innerHTML='<i class="fa-solid fa-fingerprint" aria-hidden="true"></i> Ingresar rápido con huella'+esc(etiqueta);
+   if(bioHelp)bioHelp.innerHTML='Huella registrada en este dispositivo. Toca el botón para entrar rápido o usa usuario y contraseña arriba.';
+  }else if(bioHelp){
+   bioHelp.innerHTML='Primera vez en este dispositivo: ingresa primero con tu <strong>usuario y contraseña</strong> y luego registra tu huella en <strong>Biometría / Huella</strong>.';
+  }
+ }
+
+ let busy=false;
  async function run(fn,out){
   if(busy)return;
   busy=true;
@@ -7673,37 +8186,43 @@ function aqBioSetup(){
   try{await fn();}
   catch(e){
    let msg=e&&e.message?e.message:String(e);
-   if(e&&e.name==='NotAllowedError')msg='Operación cancelada o vencida. Vuelve a intentarlo.';
-   else if(e&&e.name==='SecurityError')msg='El dominio no coincide con el configurado en el servidor (RP ID). Verifica el origen autorizado.';
-   else if(e&&e.name==='NotSupportedError')msg='Este dispositivo o navegador no tiene un autenticador compatible (huella, rostro o PIN).';
-   else if(e&&e.name==='InvalidStateError')msg='Esta credencial ya está registrada en este dispositivo. Puedes revocarla y registrarla de nuevo.';
+   if(e&&e.name==='NotAllowedError')msg='Operación cancelada o tiempo agotado. Vuelve a intentarlo.';
+   else if(e&&e.name==='SecurityError')msg='El navegador bloqueó WebAuthn por dominio/seguridad. Abre la app desde su URL https://.';
+   else if(e&&e.name==='NotSupportedError')msg='Este dispositivo o navegador no tiene un autenticador biométrico compatible (huella, rostro o PIN).';
+   else if(e&&e.name==='InvalidStateError')msg='Ya existe una huella registrada aquí. Revócala abajo y regístrala de nuevo.';
    out.textContent=msg;
   }finally{
    busy=false;
-   login.disabled=!supported;
+   actualizarUiLoginHuella();
    manage.disabled=false;
    aq('aqBioRegister').disabled=!supported;
    password.value='';
   }
  }
 
- async function list(){
-  const d=await call({accion:'listar_dispositivos'},true);
+ function list(){
+  const perfiles=leerPerfiles();
   const root=aq('aqBioDevices');root.replaceChildren();
-  for(const item of d.dispositivos||[]){
-   const row=document.createElement('p'),name=document.createElement('span'),b=document.createElement('button');
-   name.textContent=item.dispositivo+' ';
-   b.type='button';b.textContent='Revocar';
-   b.onclick=()=>run(async()=>{
-    if(!password.value)throw Error('Confirma tu contraseña');
-    if(!confirm('¿Revocar esta credencial?'))return;
-    await call({accion:'eliminar_dispositivo',id:item.id,password:password.value},true);
-    await list();
-    status.textContent='Credencial revocada.';
-   },status);
+  if(!perfiles.length){
+   root.textContent='No hay huellas registradas en este navegador.';
+   return;
+  }
+  for(const item of perfiles){
+   const row=document.createElement('p');
+   row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;';
+   const name=document.createElement('span');
+   name.textContent=`${item.usuario?'@'+item.usuario+' · ':''}${item.dispositivo||'Dispositivo'}`;
+   const b=document.createElement('button');
+   b.type='button';b.textContent='Quitar';
+   b.onclick=()=>{
+    if(!confirm('¿Quitar el acceso rápido con huella de '+(item.usuario||item.email)+' en este dispositivo?'))return;
+    const restantes=leerPerfiles().filter(x=>x.credIdB64!==item.credIdB64);
+    guardarPerfiles(restantes);
+    list();
+    status.textContent='Huella quitada de este dispositivo.';
+   };
    row.append(name,b);root.append(row);
   }
-  if(!(d.dispositivos||[]).length)root.textContent='No hay credenciales registradas en esta cuenta.';
  }
 
  async function diagnose(){
@@ -7711,64 +8230,121 @@ function aqBioSetup(){
   if(!root)return;
   root.replaceChildren();
   const add=(k,v)=>{const p=document.createElement('div'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v));root.append(p);};
+  add('Modo','Frontend local (sin Edge Function)');
   add('Origen actual',location.origin||'(vacío)');
-  add('Protocolo',location.protocol);
   add('Contexto seguro',window.isSecureContext?'sí':'no');
-  add('WebAuthn',window.PublicKeyCredential?'disponible':'no disponible');
+  add('WebAuthn',webauthn?'disponible':'no disponible');
   let uv='no se pudo consultar';
   try{uv=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()?'sí (huella/rostro/PIN)':'no';}catch(_){}
-  add('Autenticador del dispositivo',uv);
-  add('Origen permitido por el panel',originAllowed?'sí':'no');
-  let server='sin probar';
-  try{
-   const r=await fetch(supabaseUrl+'/functions/v1/aquapanel-biometria',{method:'POST',headers:{'Content-Type':'application/json','apikey':supabaseKey,'Authorization':'Bearer '+supabaseKey},body:JSON.stringify({accion:'listar_dispositivos'}),cache:'no-store'});
-   const t=await r.text();
-   server='HTTP '+r.status+(t?' · '+t.slice(0,160):'');
-  }catch(e){server='error de red/CORS: el servidor no acepta este origen.';}
-  add('Servidor biométrico',server);
-  add('Qué hacer','Si el servidor responde "Origen no autorizado", agrega este origen a la lista de la Edge Function aquapanel-biometria y vuelve a desplegarla.');
+  add('Sensor del dispositivo',uv);
+  add('Huellas en este navegador',String(leerPerfiles().length));
  }
 
  if(aq('aqBioDiagnose'))aq('aqBioDiagnose').onclick=()=>diagnose();
 
- login.disabled=false;manage.disabled=false;
+ manage.disabled=false;
  let supportMessage;
  if(isFile)supportMessage='El archivo se está abriendo localmente. La huella solo funciona desde una URL https:// publicada.';
  else if(!secure)supportMessage='La huella requiere una conexión https:// (o localhost durante las pruebas).';
- else if(!webauthn)supportMessage='Este navegador no soporta WebAuthn. Usa Chrome, Edge, Safari o Firefox actualizado, fuera del navegador integrado de WhatsApp o Instagram.';
- else supportMessage='Este origen no está autorizado por el panel. Usa '+ALLOWED_ORIGINS.join(' o ')+'.';
+ else if(!webauthn||!hasCrypto)supportMessage='Este navegador no soporta biometría local. Usa Chrome, Edge, Safari o Firefox actualizado, fuera del navegador integrado de WhatsApp o Instagram.';
  aq('aqBioSupport').textContent=supported
-  ?(originAllowed?'Acceso biométrico disponible en este navegador.':'Navegador compatible. El servidor debe autorizar el origen '+location.origin+'.')
+  ?(leerPerfiles().length?'Acceso rápido con huella listo en este navegador.':'Acceso biométrico compatible. Registra tu huella después de iniciar sesión.')
   :supportMessage;
+ actualizarUiLoginHuella();
 
  if(!supported){
   login.onclick=()=>{aq('aqError').textContent=supportMessage;};
-  manage.onclick=()=>{dialog.showModal();status.textContent=supportMessage;aq('aqBioRegister').disabled=true;diagnose();};
+  manage.onclick=()=>{dialog.showModal();status.textContent=supportMessage;aq('aqBioRegister').disabled=true;diagnose();list();};
   return;
  }
 
  login.onclick=()=>run(async()=>{
-  const w=await library();
-  const d=await call({accion:'iniciar_acceso'});
-  const credential=await w.startAuthentication({optionsJSON:d.options});
-  const r=await call({accion:'verificar_acceso',desafio_id:d.desafio_id,credential});
-  if(!r.sesion_emitida||!r.session?.access_token||!r.session?.refresh_token)throw Error('El servidor no emitió una sesión');
-  const {error}=await supabaseClient.auth.setSession({access_token:r.session.access_token,refresh_token:r.session.refresh_token});
-  if(error)throw error;
+  const perfiles=leerPerfiles();
+  if(!perfiles.length)throw Error('Primero ingresa con usuario y contraseña y registra tu huella.');
+  const elegidoId=perfiles.length>1&&acctSelect?acctSelect.value:perfiles[0].credIdB64;
+  const perfil=perfiles.find(p=>p.credIdB64===elegidoId)||perfiles[0];
+
+  const challenge=crypto.getRandomValues(new Uint8Array(32));
+  const assertion=await navigator.credentials.get({
+   publicKey:{
+    challenge,
+    rpId:location.hostname,
+    allowCredentials:[{id:fromB64Url(perfil.credIdB64),type:'public-key'}],
+    userVerification:'required',
+    timeout:60000
+   }
+  });
+  if(!assertion)throw Error('No se completó la verificación con huella.');
+
+  const creds=await descifrarCredenciales(perfil);
+  const {error}=await supabaseClient.auth.signInWithPassword({email:creds.email,password:creds.password});
+  if(error){
+   if(/invalid login/i.test(error.message||'')){
+    guardarPerfiles(leerPerfiles().filter(p=>p.credIdB64!==perfil.credIdB64));
+    throw Error('Tu contraseña cambió o venció. Ingresa con tu nueva contraseña y vuelve a registrar la huella.');
+   }
+   throw error;
+  }
   location.reload();
  },aq('aqError'));
 
- manage.onclick=()=>{dialog.showModal();diagnose();run(async()=>{await list();status.textContent='Dispositivos registrados.';},status);};
+ manage.onclick=()=>{dialog.showModal();diagnose();list();status.textContent='Ingresa tu contraseña actual para registrar o actualizar tu huella.';};
 
  aq('aqBioRegister').onclick=()=>run(async()=>{
-  if(!password.value)throw Error('Confirma tu contraseña');
-  const w=await library();
-  const d=await call({accion:'iniciar_registro',password:password.value},true);
-  password.value='';
-  const credential=await w.startRegistration({optionsJSON:d.options});
-  await call({accion:'verificar_registro',desafio_id:d.desafio_id,credential,dispositivo:'Passkey personal'},true);
-  await list();
-  status.textContent='Credencial registrada.';
+  const pwd=password.value;
+  if(!pwd)throw Error('Confirma tu contraseña actual');
+
+  const {data:sessData,error:sessErr}=await supabaseClient.auth.getSession();
+  const email=sessData?.session?.user?.email;
+  if(sessErr||!email)throw Error('Tu sesión no está activa. Inicia sesión nuevamente con usuario y contraseña.');
+
+  let uvOk=true;
+  try{uvOk=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();}catch(_){}
+  if(!uvOk)throw Error('Este dispositivo no tiene huella, rostro o PIN de desbloqueo activado.');
+
+  const {error:authErr}=await supabaseClient.auth.signInWithPassword({email,password:pwd});
+  if(authErr)throw Error('Contraseña incorrecta. Verifica tu contraseña actual.');
+
+  const challenge=crypto.getRandomValues(new Uint8Array(32));
+  const userIdBytes=new TextEncoder().encode(sessData.session.user.id||email).slice(0,64);
+  const cred=await navigator.credentials.create({
+   publicKey:{
+    challenge,
+    rp:{name:'Aqua Vita - AquaPanel',id:location.hostname},
+    user:{
+     id:userIdBytes,
+     name:email,
+     displayName:aqProfile?.nombre||aqProfile?.usuario||email
+    },
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{
+     authenticatorAttachment:'platform',
+     userVerification:'required',
+     residentKey:'preferred'
+    },
+    timeout:60000,
+    attestation:'none'
+   }
+  });
+  if(!cred)throw Error('No se pudo crear la huella en este dispositivo.');
+
+  const cifrado=await cifrarCredenciales(email,pwd);
+  const dispositivo=(navigator.userAgentData?.platform||navigator.platform||'Dispositivo');
+  const nuevoPerfil={
+   credIdB64:toB64Url(cred.rawId),
+   email,
+   usuario:aqProfile?.usuario||'',
+   nombre:aqProfile?.nombre||'',
+   dispositivo,
+   ...cifrado,
+   createdAt:new Date().toISOString()
+  };
+
+  const restantes=leerPerfiles().filter(p=>p.email!==email);
+  restantes.unshift(nuevoPerfil);
+  guardarPerfiles(restantes);
+  list();
+  status.textContent='Huella registrada correctamente. La próxima vez podrás ingresar rápido con tu huella.';
  },status);
 
  dialog.addEventListener('close',()=>{password.value='';});
