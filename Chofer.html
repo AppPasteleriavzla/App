@@ -2539,8 +2539,14 @@ async function buscarRutaActiva() {
             alerta.style.display = 'none';
             cardCamion.style.display = 'block';
 
+            const fechaRutaObj = data.created_at ? new Date(data.created_at) : null;
+            const fechaRutaISO = fechaRutaObj ? `${fechaRutaObj.getFullYear()}-${String(fechaRutaObj.getMonth() + 1).padStart(2, '0')}-${String(fechaRutaObj.getDate()).padStart(2, '0')}` : hoyISO();
+            const esRutaAnterior = fechaRutaISO !== hoyISO();
+            const placaBase = `Placa: ${data.choferes?.placa || 'N/A'}`;
             document.getElementById('card-route-name').innerHTML = `<i class="fa-solid fa-route"></i> ${esc(data.nombre || 'Ruta')}`;
-            document.getElementById('card-placa').innerText = `Placa: ${data.choferes?.placa || 'N/A'}`;
+            document.getElementById('card-placa').innerText = esRutaAnterior && fechaRutaObj
+                ? `${placaBase} · Abierta ${fechaRutaObj.toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit' })}`
+                : placaBase;
 
             document.getElementById('card-productos-chips').innerHTML = (stock || []).map(s => {
                 const p = s.productos;
