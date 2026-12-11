@@ -2336,6 +2336,26 @@ async function inicializarSesion() {
     else document.getElementById('login-overlay').style.display='flex';
 }
 
+async function extraerMensajeEdgeError(error) {
+    if (!error) return '';
+    try {
+        const ctx = error.context;
+        if (ctx && typeof ctx.clone === 'function') {
+            const texto = await ctx.clone().text();
+            if (texto) {
+                try {
+                    const parsed = JSON.parse(texto);
+                    if (parsed?.mensaje || parsed?.error) {
+                        return String(parsed.mensaje || parsed.error);
+                    }
+                } catch (_) {}
+                return texto;
+            }
+        }
+    } catch (_) {}
+    return error.message || '';
+}
+
 async function procesarLogin(codigo, esAutomatico = false) {
     const btnSubmit = document.getElementById('btn-login-submit');
     const debugErrorLogin = document.getElementById('debug-error-login');
@@ -2350,7 +2370,10 @@ async function procesarLogin(codigo, esAutomatico = false) {
     try {
         if (!esAutomatico) {
             const {data: result,error}=await supabaseClient.functions.invoke('aquapanel-chofer-auth',{body:{action:'login',codigo}});
-            if(error) throw error;
+            if(error) {
+                const detalle = await extraerMensajeEdgeError(error);
+                throw Error(detalle || error.message || 'No se pudo iniciar sesión');
+            }
             if(!result?.success) throw Error(result?.mensaje||result?.error||'Código incorrecto');
             const session=result.session||result.data?.session||result;
             if(!session.access_token||!session.refresh_token) throw Error('Respuesta de autenticación incompleta');
@@ -2389,9 +2412,10 @@ async function procesarLogin(codigo, esAutomatico = false) {
             document.getElementById('driver-status-label').innerHTML = `<i class="fa-solid fa-user-xmark"></i> Sin Sesión`;
             toast('No se pudo restaurar la sesión. Ingresa tu código.', 'warning');
         } else {
-            debugErrorLogin.innerHTML = `<strong>Error:</strong><br>${esc(err.message || 'No se pudo conectar')}`;
+            const msg = err?.message || 'No se pudo conectar';
+            debugErrorLogin.innerHTML = `<strong>Error:</strong><br>${esc(msg)}`;
             debugErrorLogin.style.display = 'block';
-            toast('No se pudo iniciar sesión. Revisa tu conexión.', 'error');
+            toast(msg, 'error');
         }
     } finally {
         btnSubmit.disabled = false;
@@ -3476,6 +3500,7 @@ async function registrarVentaFinal(nombreCliente, lat, lng, referencia, omitirCo
     if (ventaEnProceso) return;
     const btn = document.getElementById('btn-submit-venta');
     const debug = document.getElementById('debug-error-venta');
+    if (debug) debug.style.display = 'none';
     const estado = document.getElementById('venta-estado').value;
     const metodoPago = document.getElementById('venta-metodo').value;
     const esEntregado = estado === 'Entregado';
@@ -3636,9 +3661,13 @@ async function registrarVentaFinal(nombreCliente, lat, lng, referencia, omitirCo
         switchScreen('ruta', document.querySelectorAll('.nav-item')[0]);
     } catch (err) {
         console.error(err);
-        debug.innerHTML = `<strong>Error:</strong><br>${esc(err.message || 'No se pudo guardar')}`;
-        debug.style.display = 'block';
-        toast("No se pudo completar la venta.", 'error');
+        const msg = err?.message || 'No se pudo guardar';
+        if (debug) {
+            debug.innerHTML = `<strong>Error:</strong><br>${esc(msg)}`;
+            debug.style.display = 'block';
+            debug.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        toast(`No se pudo completar la venta: ${msg}`, 'error', 6000);
     } finally {
         ventaEnProceso = false;
         btn.disabled = false;
