@@ -734,15 +734,15 @@ main,.screen,.form-card,.kpi-card{min-width:0}main img{max-width:100%}.aq-histor
 @media(max-width:767px){#aqHeader{position:relative;padding:10px 12px} .aq-header-right{flex:1 1 100%;justify-content:flex-start}#aqHeader #aqTools{justify-content:flex-start;flex:1 1 100%}#aqHeader .aq-account-actions{flex:1 1 auto}#aqHeader #aqTools button{min-height:40px}#aqBioHome{width:100%;justify-content:center}}
 </style><style id="aqSolicitudesLiveStyle">
 #aqSolBell,#aqSolSound{border:1px solid #ffffff40;background:#ffffff15;color:white;border-radius:9px;padding:7px 9px;cursor:pointer;font:inherit;font-size:12px;font-weight:800;white-space:nowrap}#aqSolBell.has-pending{background:#b91c1c} .aq-sol-badge{background:#dc2626;color:white;border-radius:99px;padding:2px 6px;font-size:10px;font-weight:900;margin-left:4px}#aqSolHome{grid-column:1/-1;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#aqSolToast{grid-column:1/-1;color:#92400e;font-size:12px;font-weight:800}#aqSolStatus{font-size:11px;color:#64748b} @media(max-width:1100px) and (min-width:768px){#aqHeader #aqSolBell,#aqHeader #aqSolSound{padding:5px;font-size:11px}#aqHeader .aq-header-right{gap:4px}}
-</style></head>
+</style><link rel="stylesheet" href="agua-guia.css"></head>
 <body>
 
 <header id="aqHeader">
     <div class="logo"><div class="logo-icon"><i class="fa-solid fa-droplet"></i></div>Aqua Vita</div>
     <div class="aq-header-right">
         <div class="live-pill"><div class="pulse-dot"></div>En Vivo</div><button id="aqSolBell" type="button" hidden title="Ver solicitudes pendientes"><i class="fa-solid fa-bell"></i> <span id="aqSolCount">—</span></button><button id="aqSolSound" type="button" hidden title="Activar o silenciar sonido"><i class="fa-solid fa-volume-xmark"></i></button><div id="aqTools" hidden><span id="aqWho"></span><div class="aq-account-actions"><button id="aqManage" type="button">Administradores</button><button id="aqBioManage" type="button"><i class="fa-solid fa-fingerprint" aria-hidden="true"></i> Biometría / Huella</button><button id="aqOut" type="button">Salir</button></div></div>
-        <button class="tutorial-btn" onclick="iniciarTutorial(true)" title="Ver tutorial guiado">
-            <i class="fa-solid fa-graduation-cap"></i>
+        <button class="tutorial-btn" onclick="aqGuiaAbrir('tour')" title="Abrir Jarvis, tu guía paso a paso" aria-label="Abrir Jarvis, tu guía paso a paso">
+            <i class="fa-solid fa-headset"></i>
         </button>
     </div>
 </header>
@@ -7710,11 +7710,10 @@ async function aqOriginalInit(){
 
     suscribirRealtime();
 
-    setTimeout(() => {
-        if (!localStorage.getItem(TUTORIAL_STORAGE_KEY)) iniciarTutorial(false);
-    }, 1500);
+    // El recorrido inicial lo ofrece Jarvis · Aqua Guía (agua-guia.js),
+    // que además resalta los elementos y acompaña paso a paso.
 }
-document.addEventListener('DOMContentLoaded',async()=>{aqSetup();try{aqBioSetup();}catch(e){aq('aqBioSupport').textContent='No se pudo iniciar el módulo biométrico: '+e.message;}let started=false;async function enter(){await aqStart();aqSolStart();if(!started){started=true;if(aqProfile.rol==='propietario')await aqOriginalInit();else if(aqEnforced){await aqAdminInit();const first=Object.keys(aqScreens).find(k=>aqCan(aqScreens[k]));if(first)await switchScreen(first,document.querySelector(`.nav-item[onclick*="'${first}'"]`));}}}aq('aqLogin').onsubmit=async e=>{e.preventDefault();try{let user=aq('aqUser').value.trim();const {error}=await supabaseClient.auth.signInWithPassword({email:user.includes('@')?user:aqNorm(user)+'@aquapanel.invalid',password:aq('aqPass').value});aq('aqPass').value='';if(error)throw error;await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}};try{const {data}=await supabaseClient.auth.getSession();if(data.session)await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}});
+document.addEventListener('DOMContentLoaded',async()=>{aqSetup();try{aqBioSetup();}catch(e){aq('aqBioSupport').textContent='No se pudo iniciar el módulo biométrico: '+e.message;}let started=false;async function enter(){await aqStart();aqSolStart();if(typeof aqJarvisStart==='function')aqJarvisStart();if(!started){started=true;if(aqProfile.rol==='propietario')await aqOriginalInit();else if(aqEnforced){await aqAdminInit();const first=Object.keys(aqScreens).find(k=>aqCan(aqScreens[k]));if(first)await switchScreen(first,document.querySelector(`.nav-item[onclick*="'${first}'"]`));}}}aq('aqLogin').onsubmit=async e=>{e.preventDefault();try{let user=aq('aqUser').value.trim();const {error}=await supabaseClient.auth.signInWithPassword({email:user.includes('@')?user:aqNorm(user)+'@aquapanel.invalid',password:aq('aqPass').value});aq('aqPass').value='';if(error)throw error;await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}};try{const {data}=await supabaseClient.auth.getSession();if(data.session)await enter();}catch(e){aq('aqError').textContent=e.message;await supabaseClient.auth.signOut();}});
 
 </script>
 
@@ -8399,5 +8398,6 @@ function aqSolRefresh(){if(!aqSolAllowed())return Promise.resolve();if(aqSolBusy
 function aqSolEvent(){if(aqSolBusy)aqSolQueued=true;else aqSolRefresh();}
 function aqSolStart(){if(!aqSolAllowed()||aqSolTimer)return;aq('aqSolBell').hidden=false;aq('aqSolSound').hidden=false;aq('aqSolHome').hidden=false;document.querySelectorAll('.nav-item').forEach(n=>{if((n.getAttribute('onclick')||'').includes("'solicitudes'")){const b=document.createElement('small');b.className='aq-sol-badge';b.hidden=true;n.append(b);}});aq('aqSolBell').onclick=aqSolOpen;aq('aqSolOpen').onclick=aqSolOpen;aq('aqSolSound').onclick=async()=>{if(aqSolAudio?.state==='running'&&!aqSolMuted){aqSolMuted=true;}else{aqSolMuted=false;await aqSolUnlock();aqSolChime();}aqSolSoundUI();};document.addEventListener('pointerdown',e=>{if(e.target.closest('#aqSolSound'))return;aqSolUnlock();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)aqSolEvent();});window.addEventListener('online',aqSolEvent);aqSolTimer=setInterval(aqSolEvent,5000);aqSolRefresh();try{aqSolChannel=supabaseClient.channel('aq-solicitudes-live').on('postgres_changes',{event:'*',schema:'public',table:'solicitudes_producto'},aqSolEvent).on('postgres_changes',{event:'*',schema:'public',table:'solicitud_producto_items'},aqSolEvent).subscribe(status=>{aqSolRealtime=status==='SUBSCRIBED';aqSolEvent();});}catch(e){}supabaseClient.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){clearInterval(aqSolTimer);aqSolTimer=null;aqProfile=null;aqSolSeen=null;['aqSolBell','aqSolSound','aqSolHome'].forEach(id=>aq(id).hidden=true);if(aqSolChannel)setTimeout(()=>supabaseClient.removeChannel(aqSolChannel),0);}});}
 </script>
+<script src="agua-guia.js"></script>
 </body>
 </html>
