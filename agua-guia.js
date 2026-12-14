@@ -86,6 +86,12 @@
       tips: ['Registra el préstamo apenas el equipo sale.', 'La pestaña Por aprobar concentra lo que pidió el chofer.'],
       mision: 'prestamo',
     },
+    botellones: {
+      label: 'Botellones', icono: 'fa-bottle-water', perm: 'botellones.ver',
+      desc: 'Saldo de botellones vacíos en poder de cada chofer, con el detalle de ventas, devoluciones, ajustes y pérdidas.',
+      tips: ['Los vacíos de cada venta se registran solos.', 'Usa Registrar movimiento para devoluciones a planta, ajustes o pérdidas.', 'El saldo por chofer debe coincidir con el conteo físico al cerrar ruta.'],
+      mision: null,
+    },
     reportes: {
       label: 'Reportes', icono: 'fa-chart-bar', perm: 'dashboard.estadisticas',
       desc: 'Reportes históricos, ventas por camioneta/chofer, top de productos, cobranza y exportación.',
@@ -280,6 +286,7 @@
     mapa: ['mapa', 'gps', 'ubicacion', 'ubicación'],
     entregas: ['entregas', 'entrega', 'historial'],
     prestamos: ['prestamos', 'préstamos', 'prestamo', 'préstamo'],
+    botellones: ['botellones', 'botellon', 'botellón', 'vacios', 'vacíos', 'envases'],
     reportes: ['reportes', 'reporte', 'estadisticas', 'estadísticas'],
     finanzas: ['finanzas', 'caja', 'ganancia', 'efectivo'],
     gastos: ['gastos', 'gasto', 'egresos'],
@@ -1887,7 +1894,7 @@
       return;
     }
     if (esNavegacion(q) && !pantalla) {
-      responder('¿A qué sección quieres ir? Puedo abrir Inicio, Productos, Clientes, Pedidos, Solicitudes, Rutas, Fábrica, Flota, Mapa, Entregas, Préstamos, Reportes, Finanzas, Gastos o Caja Chica.', {
+      responder('¿A qué sección quieres ir? Puedo abrir Inicio, Productos, Clientes, Pedidos, Solicitudes, Rutas, Fábrica, Flota, Mapa, Entregas, Préstamos, Botellones, Reportes, Finanzas, Gastos o Caja Chica.', {
         voz: '¿A qué sección quieres ir?',
         acciones: [
           { label: 'Inicio', texto: 'Abre inicio' },
